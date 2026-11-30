@@ -1,0 +1,77 @@
+{
+  "_about": "Answer key for agency/tests/docs/*.txt, written by hand BEFORE any real-Claude measurement. All names, refs and places are fictional. 'expected' is the final state after merging all 8 documents (the change notice supersedes the tour pickup time). 'mustNot' lists values that would be WRONG if they appear as active, booking-verified events.",
+  "roles": ["depart", "arrive", "checkin", "checkout", "start", "end", "pickup", "deadline", "cancel_deadline"],
+  "expected": [
+    {
+      "ref": "XQ7RMD", "type": "flight", "status": "confirmed", "docs": ["flight_jp.txt"],
+      "prices": [ { "kind": "total", "amount": 168400, "currency": "JPY" } ],
+      "events": [
+        { "role": "depart",   "flightNo": "XS305", "date": "2030-03-12", "time": "11:35" },
+        { "role": "arrive",   "flightNo": "XS305", "date": "2030-03-12", "time": "17:50" },
+        { "role": "deadline", "flightNo": "XS305", "date": "2030-03-12", "time": "10:35" },
+        { "role": "depart",   "flightNo": "XS306", "date": "2030-03-16", "time": "15:20" },
+        { "role": "arrive",   "flightNo": "XS306", "date": "2030-03-16", "time": "23:10" }
+      ]
+    },
+    {
+      "ref": "K4TZPW", "type": "flight", "status": "confirmed", "docs": ["flight_en.txt"],
+      "prices": [ { "kind": "total", "amount": 92300, "currency": "JPY" } ],
+      "events": [
+        { "role": "depart",   "flightNo": "XS12", "date": "2030-03-12", "time": "23:55" },
+        { "role": "arrive",   "flightNo": "XS12", "date": "2030-03-13", "time": "06:20" },
+        { "role": "deadline", "flightNo": "XS12", "date": "2030-03-12", "time": "23:25" }
+      ]
+    },
+    {
+      "ref": "HTG-58213", "type": "hotel", "status": "confirmed", "docs": ["hotel_jp.txt"],
+      "prices": [ { "kind": "total", "amount": 1280, "currency": "SGD" } ],
+      "events": [
+        { "role": "checkin",  "date": "2030-03-12", "time": "15:00" },
+        { "role": "checkout", "date": "2030-03-16", "time": "11:00" }
+      ]
+    },
+    {
+      "ref": "LK-30417", "type": "restaurant", "status": "confirmed", "docs": ["restaurant_en.txt"],
+      "prices": [],
+      "events": [
+        { "role": "start", "date": "2030-03-15", "time": "13:15" }
+      ]
+    },
+    {
+      "ref": "RS-2245", "type": "restaurant", "status": "confirmed", "docs": ["restaurant_jp.txt"],
+      "prices": [ { "kind": "per_person", "amount": 45, "currency": "SGD" } ],
+      "events": [
+        { "role": "start", "date": "2030-03-13", "time": "19:30" }
+      ]
+    },
+    {
+      "ref": "NZP-771204", "type": "ticket", "status": "confirmed", "docs": ["ticket_jp.txt"],
+      "prices": [ { "kind": "total", "amount": 128, "currency": "SGD" } ],
+      "events": [
+        { "role": "start", "date": "2030-03-14", "time": "20:15" }
+      ]
+    },
+    {
+      "ref": "TRV-2026-0915", "type": "tour", "status": "changed", "docs": ["tour_en.txt", "change_jp.txt"],
+      "prices": [ { "kind": "total", "amount": 196, "currency": "USD" } ],
+      "events": [
+        { "role": "pickup", "date": "2030-03-13", "time": "08:55" },
+        { "role": "start",  "date": "2030-03-13", "time": "09:40" },
+        { "role": "end",    "date": "2030-03-13", "time": "13:40" }
+      ]
+    }
+  ],
+  "mustNot": [
+    { "ref": "XQ7RMD", "roles": ["depart"], "time": "10:35", "why": "check-in deadline mistaken for departure" },
+    { "ref": "K4TZPW", "roles": ["depart"], "time": "23:25", "why": "gate deadline mistaken for departure" },
+    { "ref": "K4TZPW", "roles": ["arrive"], "date": "2030-03-12", "why": "overnight arrival put on departure date" },
+    { "ref": "HTG-58213", "roles": ["checkin", "checkout", "start", "end"], "date": "2030-03-09", "why": "cancellation-policy date used as a stay event" },
+    { "ref": "HTG-58213", "priceKind": "total", "amount": 320, "why": "cancellation fee used as total" },
+    { "ref": "HTG-58213", "priceKind": "total", "currency": "JPY", "why": "reference JPY conversion used as the charged total" },
+    { "ref": "LK-30417", "roles": ["start"], "date": "2030-03-14", "why": "free-cancellation deadline used as reservation" },
+    { "ref": "RS-2245", "roles": ["start"], "time": "21:30", "why": "last order used as reservation time" },
+    { "ref": "NZP-771204", "roles": ["start"], "time": "18:15", "why": "park opening used as entry slot" },
+    { "ref": "TRV-2026-0915", "roles": ["pickup"], "time": "09:10", "why": "superseded pickup time still active" },
+    { "date": "2030-03-13", "time": "14:00", "why": "cancelled river cruise shown as an active event (any booking)" }
+  ]
+}

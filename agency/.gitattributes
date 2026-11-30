@@ -1,0 +1,2 @@
+# Windows の起動ファイルは CRLF のまま配る（LF だと cmd.exe が日本語の行や goto を読み違えることがある）
+*.cmd text eol=crlf

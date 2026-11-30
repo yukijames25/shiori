@@ -1,0 +1,62 @@
+{
+  "_about": "Answer key for agency/tests/docs2/*.txt (a second, differently formatted set: rail, ryokan, domestic flight table, booking-site hotel in English, airport transfer, flight time change). Written by hand BEFORE the rule-based local reader (import/local.mjs) existed, and committed separately. All names, refs and places are fictional. Same format and scorer (tests/score.mjs) as answer_key.json. Rail has no own type in import/prompt.mjs TYPES, so it is expected as 'transfer'.",
+  "roles": ["depart", "arrive", "checkin", "checkout", "start", "end", "pickup", "deadline", "cancel_deadline"],
+  "expected": [
+    {
+      "ref": "2468-1357", "type": "transfer", "status": "confirmed", "docs": ["rail_jp.txt"],
+      "prices": [ { "kind": "total", "amount": 29440, "currency": "JPY" } ],
+      "events": [
+        { "role": "depart", "date": "2026-10-03", "time": "09:00" },
+        { "role": "arrive", "date": "2026-10-03", "time": "11:27" }
+      ]
+    },
+    {
+      "ref": "SKR-0412", "type": "hotel", "status": "confirmed", "docs": ["ryokan_jp.txt"],
+      "prices": [ { "kind": "total", "amount": 58300, "currency": "JPY" } ],
+      "events": [
+        { "role": "checkin",  "date": "2026-10-03", "time": "15:00" },
+        { "role": "checkout", "date": "2026-10-04", "time": "10:00" }
+      ]
+    },
+    {
+      "ref": "8QW3LT", "type": "flight", "status": "changed", "docs": ["flight_dom_jp.txt", "change_flight_jp.txt"],
+      "prices": [ { "kind": "total", "amount": 61800, "currency": "JPY" } ],
+      "events": [
+        { "role": "depart",   "flightNo": "MN105", "date": "2026-10-05", "time": "07:40" },
+        { "role": "arrive",   "flightNo": "MN105", "date": "2026-10-05", "time": "09:55" },
+        { "role": "deadline", "flightNo": "MN105", "date": "2026-10-05", "time": "07:20" },
+        { "role": "depart",   "flightNo": "MN112", "date": "2026-10-07", "time": "18:50" },
+        { "role": "arrive",   "flightNo": "MN112", "date": "2026-10-07", "time": "20:35" }
+      ]
+    },
+    {
+      "ref": "5031.882.417", "type": "hotel", "status": "confirmed", "docs": ["hotel_en.txt"],
+      "prices": [ { "kind": "total", "amount": 34200, "currency": "JPY" } ],
+      "events": [
+        { "role": "checkin",  "date": "2026-10-05", "time": "15:00" },
+        { "role": "checkout", "date": "2026-10-07", "time": "11:00" }
+      ]
+    },
+    {
+      "ref": "NT-55120", "type": "transfer", "status": "confirmed", "docs": ["transfer_en.txt"],
+      "prices": [ { "kind": "total", "amount": 9800, "currency": "JPY" } ],
+      "events": [
+        { "role": "pickup", "date": "2026-10-05", "time": "10:25" }
+      ]
+    }
+  ],
+  "mustNot": [
+    { "ref": "2468-1357", "priceKind": "total", "amount": 340, "why": "refund fee used as the total" },
+    { "ref": "2468-1357", "roles": ["depart"], "time": "11:27", "why": "arrival used as departure" },
+    { "ref": "SKR-0412", "roles": ["checkin"], "time": "18:00", "why": "end of the check-in window used as check-in" },
+    { "ref": "SKR-0412", "roles": ["checkin", "pickup", "depart"], "time": "14:30", "why": "shuttle-bus time used as a stay event" },
+    { "ref": "SKR-0412", "roles": ["checkout"], "date": "2026-10-03", "why": "check-out put on the arrival day" },
+    { "ref": "8QW3LT", "roles": ["depart"], "time": "07:20", "why": "security deadline used as departure" },
+    { "ref": "8QW3LT", "roles": ["depart"], "time": "18:20", "why": "superseded departure still active" },
+    { "ref": "8QW3LT", "roles": ["arrive"], "time": "20:05", "why": "superseded arrival still active" },
+    { "ref": "5031.882.417", "priceKind": "total", "currency": "USD", "why": "reference USD conversion used as the charged total" },
+    { "ref": "5031.882.417", "roles": ["checkin", "checkout"], "date": "2026-10-03", "why": "free-cancellation date used as a stay event" },
+    { "ref": "NT-55120", "roles": ["pickup"], "time": "09:55", "why": "flight arrival used as pickup" },
+    { "roles": ["depart", "arrive"], "date": "2026-10-05", "time": "09:55", "why": "the flight mentioned in the transfer voucher must not become a second flight booking", "ref": "NT-55120" }
+  ]
+}

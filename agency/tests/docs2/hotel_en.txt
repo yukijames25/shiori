@@ -1,0 +1,22 @@
+Subject: Booking confirmed - Harbour View Inn (fictional), Naha
+From: Example Stays (fictional) <noreply@example.com>
+Date: 18 Sep 2026
+
+Hello Hanako,
+
+Your booking is confirmed. No payment is needed now; you will pay at the property.
+
+Confirmation number: 5031.882.417
+PIN code: 0000 (sample)
+
+Property:    Harbour View Inn (fictional)
+Address:     3-1 Sample-cho, Naha, Okinawa (fictional)
+Check-in     Mon 5 Oct 2026   from 15:00
+Check-out    Wed 7 Oct 2026   until 11:00
+Your stay    2 nights, 1 room, 2 adults
+Price        JPY 34,200
+             (approx. USD 230, for reference only)
+
+Free cancellation until 23:59 on 3 Oct 2026.
+
+Example Stays (fictional)

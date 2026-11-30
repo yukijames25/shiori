@@ -1,0 +1,28 @@
+Subject: Your e-ticket receipt - Booking reference K4TZPW
+From: Sakura Pacific Airways (fictional) <noreply@example.com>
+Date: 22 Feb 2030
+
+Dear Ms Hanako Yamada,
+
+Thank you for booking with Sakura Pacific Airways (fictional). Your booking is confirmed.
+
+Booking reference: K4TZPW
+Passenger: YAMADA/HANAKO MS
+E-ticket number: 000-0000000000 (sample)
+
+ITINERARY
+Flight     XS12
+Depart     Tokyo Haneda (HND) Terminal 3   Tue 12 Mar 2030   23:55
+Arrive     Singapore Changi (SIN) Terminal 3   Wed 13 Mar 2030   06:20 (local time, +1 day)
+Cabin      Economy / Seat 41C
+Baggage    1 piece, 23 kg
+
+PAYMENT
+Total fare: JPY 92,300 (incl. taxes and surcharges)
+Paid by card ending ****.
+
+IMPORTANT
+- Online check-in opens 48 hours before departure.
+- Boarding gate closes 30 minutes before departure. Please be at the gate by 23:25.
+
+Sakura Pacific Airways (fictional) Customer Service

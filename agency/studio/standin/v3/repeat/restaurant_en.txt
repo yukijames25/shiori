@@ -1,0 +1,18 @@
+Subject: Reservation confirmed - Riverside Table (fictional)
+From: Riverside Table Reservations <bookings@example.com>
+Date: 4 Apr 2030
+
+Hi Ichiro,
+
+Your table is confirmed.
+
+Restaurant:     Riverside Table (fictional), 3 Example Quay, Singapore
+Date:           Friday, 19 April 2030
+Time:           1:15 PM
+Guests:         2
+Seating:        Indoor
+Reservation no: RT-60218
+
+Cancellation policy: Free cancellation until 18 April 2030, 1:15 PM.
+
+Riverside Table (fictional)

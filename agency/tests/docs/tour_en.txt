@@ -1,0 +1,24 @@
+Subject: Booking confirmation TRV-2026-0915 - City Highlights Morning Tour
+From: Example Day Tours (fictional) <tours@example.com>
+Date: 27 Feb 2030
+
+Dear Mr Taro Yamada,
+
+Thank you for booking with Example Day Tours (fictional).
+
+Booking ID:   TRV-2026-0915
+Tour:         City Highlights Morning Tour (English-speaking guide)
+Date:         Wed, 13 March 2030
+Pickup:       09:10 at the lobby of Hotel Mintleaf Garden (fictional)
+Tour starts:  09:40
+Tour ends:    approx. 13:40 (drop-off at the hotel)
+Guests:       2 adults
+Price:        USD 98.00 per person
+Total paid:   USD 196.00
+
+Add-on: River Cruise (14:00) - CANCELLED at the customer's request.
+A refund of USD 30.00 has been issued to your card.
+
+Please be ready in the lobby 5 minutes before pickup.
+
+Example Day Tours (fictional)

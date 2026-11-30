@@ -1,0 +1,124 @@
+{
+  "version": 1,
+  "agency": {
+    "name": "サンプル旅行社",
+    "tagline": "あなたの旅を、1枚のしおりに。",
+    "color": "#0E7C74",
+    "contact": "旅行中のご連絡：サンプル旅行社 デスク（架空）",
+    "footer": "このしおりは確定済みの手配をもとに作成しています。店名・施設名・予約番号はすべて架空です。"
+  },
+  "trip": {
+    "eyebrow": "TRAVEL NOTE / TAIPEI",
+    "title": "台北 4日間のしおり",
+    "subtitle": "XT205 11.12 → XT206 11.15 ／ BASE: 青楓ホテル台北",
+    "rev": { "version": "v1", "note": "テスト用の架空の旅程" },
+    "start": "2026-11-12",
+    "end": "2026-11-15",
+    "timezone": "Asia/Taipei",
+    "currency": { "local": "TWD", "home": "JPY", "rate": 4.8, "rateSrc": { "kind": "user", "ref": "出発前の両替レート", "checked": "2026-11-01" } },
+    "base": { "name": "青楓ホテル台北", "address": "台北市中山区（架空）", "at": [25.0520, 121.5200] },
+    "brandBar": ["#0E7C74", "#D42E12", "#0B57B8"]
+  },
+  "days": [
+    {
+      "date": "2026-11-12", "label": "DAY 1",
+      "title": "成田 9:40発 → 台北 12:55着、夜は永楽夜市",
+      "chips": ["XT205", "12:55着", "18:00 夜市"],
+      "now": "**12:55着**。ホテルに荷物を置いて、夜は歩いて永楽夜市へ。",
+      "sections": [
+        { "kind": "flights", "title": "フライト", "open": true, "items": [
+          { "tag": "往路", "title": "**XT205** 11/12（木） 成田 T2 **09:40** → 台北桃園 T1 **12:55**", "note": "2名", "src": { "kind": "booking", "ref": "航空券の予約確認", "checked": "2026-10-20" } },
+          { "tag": "復路", "title": "**XT206** 11/15（日） 台北桃園 T1 **14:30** → 成田 T2 **18:45**", "note": "2名", "src": { "kind": "booking", "ref": "航空券の予約確認", "checked": "2026-10-20" } },
+          { "tag": "予約", "title": "予約番号 **DEMO9Q**", "src": { "kind": "booking", "ref": "航空券の予約確認", "checked": "2026-10-20" } }
+        ]},
+        { "kind": "timeline", "title": "到着後（現地時間）", "open": true, "items": [
+          { "time": "12:55", "title": "台北桃園空港 着", "hi": true, "src": { "kind": "booking", "ref": "XT205 到着予定", "checked": "2026-10-20" } },
+          { "time": "13:40", "title": "入国審査・荷物の受け取り" },
+          { "time": "14:10", "title": "空港MRT 直達車 → 台北駅", "note": "約39分 / NT$160", "src": { "kind": "timetable", "ref": "空港MRT 公式", "checked": "2026-10-25" } },
+          { "time": "15:10", "title": "青楓ホテル台北 チェックイン", "note": "チェックインは15:00から。予約番号 HTL-77120", "hi": true, "src": { "kind": "booking", "ref": "宿泊予約の確認メール", "checked": "2026-10-20" } },
+          { "time": "18:00", "title": "永楽夜市", "note": "ホテルから歩いて行ける。屋台は現金のみの店が多い。場内にATMはない", "hi": true, "src": { "kind": "official", "ref": "観光局の案内", "checked": "2026-10-25" } }
+        ]},
+        { "kind": "meals", "title": "夕食（夜市）の候補", "note": "夜市の中で食べ歩き。", "cands": [
+          { "rank": "第1候補", "name": "阿海の屋台", "tag": "蝦捲（エビのすり身揚げ）と海鮮粥", "desc": "夜市の中ほど。相席のテーブルがある。", "hours": "17:00〜23:00", "at": [25.0560, 121.5150], "place": "永楽夜市", "mode": "walking", "src": { "kind": "official", "ref": "観光局の案内", "checked": "2026-10-25" } },
+          { "rank": "第2候補", "name": "魯肉飯「金福」", "tag": "夜市の入口。豚の煮込みごはん", "desc": "店内に席がある。", "hours": "11:00〜22:00", "at": [25.0555, 121.5155], "place": "金福", "mode": "walking", "src": { "kind": "official", "ref": "店舗の営業時間", "checked": "2026-10-25" } }
+        ]},
+        { "kind": "budget", "title": "今日の予算", "open": true, "items": [
+          { "label": "空港MRT（2名）", "amount": "NT$320" },
+          { "label": "夜市の食事（2名）", "amount": "NT$600〜800" },
+          { "label": "悠遊カードのチャージ（2名）", "amount": "NT$1,000" }
+        ], "total": "NT$1,920〜2,120", "tip": "クレジットカードはホテルと百貨店で使える。" }
+      ]
+    },
+    {
+      "date": "2026-11-13", "label": "DAY 2",
+      "title": "碧湖温泉へ日帰り → 夜は雲頂展望台",
+      "chips": ["10:00 シャトル", "碧湖温泉", "17:30 展望台"],
+      "now": "午前から碧湖温泉へ。**雲頂展望台は 17:30〜18:00 の予約枠**。",
+      "sections": [
+        { "kind": "timeline", "title": "タイムテーブル", "open": true, "items": [
+          { "time": "09:30", "title": "ホテル発 → 台北駅 東3門バス乗り場" },
+          { "time": "10:00", "title": "碧湖温泉 直行シャトル 発", "note": "土・日・祝日のみ運行。所要50分 / 片道 NT$120 / 予約不要", "hi": true, "src": { "kind": "timetable", "ref": "シャトル運行会社の時刻表", "checked": "2026-10-25" } },
+          { "time": "10:50", "title": "碧湖温泉 着", "note": "日帰り湯「碧湖湯屋」は11:00から。入浴 NT$350", "src": { "kind": "official", "ref": "碧湖湯屋 公式", "checked": "2026-10-25" } },
+          { "time": "15:30", "title": "碧湖温泉 発（帰り）", "note": "台北駅へ戻る" },
+          { "time": "16:40", "title": "台北駅 着 → MRTで市政府駅へ", "note": "MRT 約12分、駅から展望台の入口まで徒歩10分", "src": { "kind": "timetable", "ref": "台北MRT 公式", "checked": "2026-10-25" } },
+          { "time": "17:30", "title": "雲頂展望台 入場（予約枠 17:30〜18:00）", "note": "2名 / 予約番号 SKY-40917 / NT$600×2 支払い済み。枠を過ぎると入場できず、払い戻しもない", "hi": true, "src": { "kind": "booking", "ref": "展望台の予約確認メール", "checked": "2026-10-22" } },
+          { "time": "19:30", "title": "夕食（展望台のあるビルの地下）" }
+        ]},
+        { "kind": "route", "title": "碧湖温泉へのもう1つの行き方", "open": true, "steps": [
+          { "type": "stop", "n": "1", "name": "台北駅 東3門バス乗り場", "color": "#0B57B8" },
+          { "type": "leg", "line": "路線バス 1717系統", "color": "#0B57B8", "dir": "**碧湖温泉 行き**。毎日運行。台北駅発は毎時15分、碧湖温泉発は毎時45分", "facts": "所要70分 / NT$95 / 1時間に1本" },
+          { "type": "stop", "n": "2", "name": "碧湖温泉", "color": "#0B57B8" }
+        ]}
+      ]
+    },
+    {
+      "date": "2026-11-14", "label": "DAY 3",
+      "title": "翠玉博物館 → 猫嶺ロープウェイで茶畑へ → 土産",
+      "chips": ["9:00 博物館", "14:00 ロープウェイ", "夜 土産"],
+      "now": "朝いちばんで翠玉博物館へ。午後は**猫嶺ロープウェイ**で山の茶藝館へ。",
+      "sections": [
+        { "kind": "timeline", "title": "タイムテーブル", "open": true, "items": [
+          { "time": "08:40", "title": "ホテル発 タクシーで翠玉博物館へ", "note": "ホテル前の中山北路から乗る。約20分" },
+          { "time": "09:00", "title": "翠玉博物館", "note": "開館 9:00〜17:00。入館料 NT$350", "hi": true, "src": { "kind": "official", "ref": "翠玉博物館 公式", "checked": "2026-10-25" } },
+          { "time": "12:30", "title": "昼食（博物館のカフェ）" },
+          { "time": "14:00", "title": "猫嶺ロープウェイ 山麓駅", "note": "山頂駅まで約25分。強風・雷雨のときは運休。運休のときは山麓駅前から代行の小型バスが出る（約40分）", "hi": true, "src": { "kind": "official", "ref": "猫嶺ロープウェイ 公式", "checked": "2026-10-25" } },
+          { "time": "15:00", "title": "茶藝館「山嵐茶房」", "note": "予約 15:00 / 2名 / #DEMO-6120。山頂駅から徒歩5分", "hi": true, "src": { "kind": "booking", "ref": "茶藝館の予約確認メール", "checked": "2026-10-22" } },
+          { "time": "17:30", "title": "下山 → 市内へ" },
+          { "time": "19:30", "title": "南門乾物街で土産", "note": "肉乾（豚肉のジャーキー）、パイナップルケーキ、烏龍茶" }
+        ]},
+        { "kind": "budget", "title": "土産の予算", "open": true, "items": [
+          { "label": "パイナップルケーキ", "amount": "NT$480" },
+          { "label": "肉乾（豚肉のジャーキー）", "amount": "NT$300" },
+          { "label": "烏龍茶の茶葉", "amount": "NT$600" }
+        ], "total": "NT$1,380" }
+      ]
+    },
+    {
+      "date": "2026-11-15", "label": "DAY 4",
+      "title": "XT206 14:30発 — 午前はホテル周辺",
+      "chips": ["11:00 チェックアウト", "XT206", "14:30発"],
+      "now": "**14:30発**。チェックインカウンターは出発60分前に閉まる。",
+      "sections": [
+        { "kind": "timeline", "title": "タイムテーブル", "open": true, "items": [
+          { "time": "11:00", "title": "チェックアウト", "hi": true, "src": { "kind": "booking", "ref": "宿泊予約の確認メール", "checked": "2026-10-20" } },
+          { "time": "11:20", "title": "台北駅 → 空港MRT 直達車", "note": "約39分 / NT$160", "src": { "kind": "timetable", "ref": "空港MRT 公式", "checked": "2026-10-25" } },
+          { "time": "12:10", "title": "台北桃園空港 T1 着・チェックイン", "note": "カウンターは出発60分前に閉まる", "hi": true, "src": { "kind": "official", "ref": "航空会社 公式サイト", "checked": "2026-10-25" } },
+          { "time": "14:30", "title": "XT206 出発", "hi": true, "src": { "kind": "booking", "ref": "航空券の予約確認", "checked": "2026-10-20" } },
+          { "time": "18:45", "title": "成田 T2 着", "note": "日本時間", "src": { "kind": "booking", "ref": "航空券の予約確認", "checked": "2026-10-20" } }
+        ]}
+      ]
+    }
+  ],
+  "memo": {
+    "title": "4日間ずっと使うメモ",
+    "sections": [
+      { "kind": "notes", "title": "お金と支払い", "open": true, "items": [
+        "**MRTとバスは悠遊カードで乗れる。**駅の窓口と券売機でチャージできる。"
+      ]},
+      { "kind": "checklist", "title": "予約・事前確認リスト", "open": true, "items": [
+        "11/13 17:30 雲頂展望台（SKY-40917）",
+        "11/14 15:00 山嵐茶房（#DEMO-6120）"
+      ]}
+    ]
+  }
+}

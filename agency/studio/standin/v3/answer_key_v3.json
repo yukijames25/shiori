@@ -1,0 +1,65 @@
+{
+  "_about": "Pass conditions for the v3 stand-in runs (agency/studio/standin/run_v3.mjs). Written BEFORE the v3 tools (rule-based reader, table paste, trip copy with date shift) existed, and committed separately. All names, refs and places are fictional.",
+  "B_new_trip_from_materials": {
+    "_story": "A new 5-day trip (Tokyo -> ryokan -> Osaka -> Okinawa). The staff member has 6 booking e-mails (agency/tests/docs2/*.txt) and the trip schedule in a spreadsheet (v3/schedule_okinawa.tsv, copied from Excel). Local only: no AI.",
+    "docs": "agency/tests/docs2",
+    "sheet": "agency/studio/standin/v3/schedule_okinawa.tsv",
+    "trip": { "start": "2026-10-03", "end": "2026-10-07", "days": 5 },
+    "bookingRows": [
+      { "date": "2026-10-03", "time": "09:00", "doc": "rail_jp.txt" },
+      { "date": "2026-10-03", "time": "11:27", "doc": "rail_jp.txt" },
+      { "date": "2026-10-03", "time": "15:00", "doc": "ryokan_jp.txt" },
+      { "date": "2026-10-04", "time": "10:00", "doc": "ryokan_jp.txt" },
+      { "date": "2026-10-05", "time": "07:20", "doc": "flight_dom_jp.txt" },
+      { "date": "2026-10-05", "time": "07:40", "doc": "flight_dom_jp.txt" },
+      { "date": "2026-10-05", "time": "09:55", "doc": "flight_dom_jp.txt" },
+      { "date": "2026-10-05", "time": "10:25", "doc": "transfer_en.txt" },
+      { "date": "2026-10-05", "time": "15:00", "doc": "hotel_en.txt" },
+      { "date": "2026-10-07", "time": "11:00", "doc": "hotel_en.txt" },
+      { "date": "2026-10-07", "time": "18:50", "doc": "change_flight_jp.txt" },
+      { "date": "2026-10-07", "time": "20:35", "doc": "change_flight_jp.txt" }
+    ],
+    "flightCards": [
+      { "date": "2026-10-05", "contains": ["MN105", "07:40", "09:55"] },
+      { "date": "2026-10-07", "contains": ["MN112", "18:50", "20:35"] }
+    ],
+    "mustNotAppear": [
+      { "date": "2026-10-07", "time": "18:20", "why": "superseded departure" },
+      { "date": "2026-10-07", "time": "20:05", "why": "superseded arrival" }
+    ],
+    "sheetRows": 14,
+    "sheetRowsWithTimeAndNoSource": 5,
+    "pass": {
+      "everyBookingRowPresentWithBookingSource": true,
+      "everySheetRowPresentOnItsDate": true,
+      "noSupersededTimes": true,
+      "validateErrorsAtMost": 5,
+      "noPlannedFlag": true,
+      "fakeClaudeCalls": 0,
+      "rendersToHtml": true
+    }
+  },
+  "C_copy_previous_trip": {
+    "_story": "The same Singapore course for a new customer, 35 days later. The previous trip (agency/fixtures/sg_trip.json) is saved in Studio. New booking e-mails: v3/repeat/*.txt. Local only: no AI.",
+    "previous": "agency/fixtures/sg_trip.json",
+    "newStart": "2030-04-16",
+    "shiftDays": 35,
+    "docs": "agency/studio/standin/v3/repeat",
+    "pass": {
+      "datesShifted": "every days[].date and trip.start/trip.end is the previous value + 35 days",
+      "textDatesShifted": ["4/16（火）", "4/20（土）", "4.16", "4.20"],
+      "noOldTextDates": ["3/12（火）", "3/16（土）", "3.12 →"],
+      "noOldCustomerFactAsVerified": "no item keeps src.kind booking or user with a src.ref from the previous trip",
+      "oldBookingNumberNotVerified": "DEMO2B and #DEMO-7305 do not appear in any item whose src.kind is booking",
+      "newBookingRowsPresent": [
+        { "date": "2030-04-16", "contains": ["XX101", "11:35", "17:50"] },
+        { "date": "2030-04-20", "contains": ["XX102", "15:20", "23:10"] },
+        { "date": "2030-04-19", "time": "13:15" },
+        { "date": "2030-04-18", "time": "20:15" }
+      ],
+      "noPlannedFlag": true,
+      "fakeClaudeCalls": 0,
+      "rendersToHtml": true
+    }
+  }
+}

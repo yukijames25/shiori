@@ -1,0 +1,22 @@
+Subject: Reservation confirmed - Lantern Kitchen (fictional)
+From: Lantern Kitchen Reservations <bookings@example.com>
+Date: 3 Mar 2030
+
+Hi Taro,
+
+Your table is confirmed. We look forward to welcoming you.
+
+Restaurant:     Lantern Kitchen (fictional), 10 Example Quay, Singapore
+Date:           Friday, 15 March 2030
+Time:           1:15 PM
+Guests:         2
+Seating:        Indoor
+Reservation no: LK-30417
+
+Please note we can hold your table for 15 minutes after the reservation time.
+
+Cancellation policy: Free cancellation until 14 March 2030, 1:15 PM.
+Later cancellations or no-shows will be charged S$50 per guest.
+
+See you soon,
+Lantern Kitchen (fictional)

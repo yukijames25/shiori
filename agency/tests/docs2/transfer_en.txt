@@ -1,0 +1,19 @@
+Subject: Transfer voucher - Naha Airport to hotel (Ref: NT-55120)
+From: Example Transfers Okinawa (fictional) <desk@example.com>
+Date: 22 Sep 2026
+
+Dear Ms Sato,
+
+Your private transfer is confirmed.
+
+Reference:      NT-55120
+Service:        Private car, Naha Airport to Harbour View Inn (fictional)
+Date:           Monday, 5 October 2026
+Pickup time:    10:25 at the Arrivals Hall, Domestic Terminal, exit B
+Flight:         MN105 (scheduled arrival 09:55)
+Passengers:     2 adults, 2 suitcases
+Price:          JPY 9,800 (prepaid)
+
+The driver will wait up to 60 minutes after the scheduled arrival time.
+
+Example Transfers Okinawa (fictional)

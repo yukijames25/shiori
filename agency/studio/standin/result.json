@@ -1,0 +1,164 @@
+{
+  "date": "2026-11-30",
+  "steps": {
+    "total": 694,
+    "clicks": 221,
+    "fieldEntries": 473,
+    "skippedBecauseAlreadyCorrect": 24,
+    "typedChars": 6772,
+    "wideChars": 3606,
+    "asciiChars": 3166,
+    "byKind": {
+      "field:text": 204,
+      "field:area": 67,
+      "field:date": 23,
+      "field:short": 99,
+      "field:num": 1,
+      "field:coord": 34,
+      "field:lines": 7,
+      "click:choose": 88,
+      "click:days-from-range": 1,
+      "click:day": 6,
+      "click:item-add": 105,
+      "field:color": 37,
+      "click:sec-add": 21,
+      "field:coords": 1
+    }
+  },
+  "time": {
+    "scriptBuildMs": 24,
+    "scriptApiMs": 61,
+    "humanEstimate": {
+      "model": "KLM（1操作 2.65 秒＝考える 1.35＋指す 1.1＋押す 0.2、キーボードへ手を移す 0.4 秒、半角 0.28 秒／字、全角 0.9 秒／字、コピー＆貼り付け 4.6 秒／欄）",
+      "typingMinutes": 102.7,
+      "pasteMinutes": 70.1,
+      "typingSeconds": 6160,
+      "pasteSeconds": 4204
+    }
+  },
+  "validate": {
+    "errors": 22,
+    "warnings": 6,
+    "fixtureErrors": 22,
+    "fixtureWarnings": 6,
+    "errorsNotInFixture": []
+  },
+  "structure": {
+    "built": {
+      "panels": 6,
+      "cards": [
+        6,
+        2,
+        3,
+        5,
+        2,
+        3
+      ],
+      "items": [
+        [
+          3,
+          9,
+          7,
+          2,
+          3,
+          3
+        ],
+        [
+          5,
+          3
+        ],
+        [
+          8,
+          7,
+          1
+        ],
+        [
+          4,
+          3,
+          6,
+          3,
+          2
+        ],
+        [
+          6,
+          1
+        ],
+        [
+          3,
+          2,
+          4
+        ]
+      ],
+      "maps": 3,
+      "bytes": 57252
+    },
+    "fixture": {
+      "panels": 6,
+      "cards": [
+        6,
+        2,
+        3,
+        5,
+        2,
+        3
+      ],
+      "items": [
+        [
+          3,
+          9,
+          7,
+          2,
+          3,
+          3
+        ],
+        [
+          5,
+          3
+        ],
+        [
+          8,
+          7,
+          1
+        ],
+        [
+          4,
+          3,
+          6,
+          3,
+          2
+        ],
+        [
+          6,
+          1
+        ],
+        [
+          3,
+          2,
+          4
+        ]
+      ],
+      "maps": 3,
+      "bytes": 57252
+    },
+    "same": true,
+    "htmlIdentical": true
+  },
+  "content": {
+    "leafDifferences": 0,
+    "differences": [],
+    "savedAndLoadedUnchanged": true
+  },
+  "localOnly": {
+    "importDefaultMode": "local",
+    "engineCalled": false,
+    "fakeClaudeCalls": 0
+  },
+  "jsonEditedByHand": 0,
+  "pass": {
+    "structure": true,
+    "content": true,
+    "validate": true,
+    "localOnly": true,
+    "noEscape": true
+  }
+}

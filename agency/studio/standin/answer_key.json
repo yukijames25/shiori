@@ -1,0 +1,32 @@
+{
+  "_about": "代役テストの答え。agency/fixtures/sg_trip.json から手で数えて、Studio を実装・測定する前に書いた（別コミット）。代役は brief.txt だけを読み、ローカルのみモードで、画面と同じ編集操作（ops.mjs）と画面が使う API（/api/validate, /api/render, /api/trips）でしおりを作り直す。fixture は採点のときにだけ読む。",
+  "fixture": "agency/fixtures/sg_trip.json",
+  "brief": "agency/studio/standin/brief.txt",
+  "expected": {
+    "dayPanels": 5,
+    "memoPanel": true,
+    "days": [
+      { "date": "2030-03-12", "sections": [["flights", 3], ["timeline", 9], ["route", 7], ["promo", 0], ["meals", 3], ["legs", 3]], "map": true, "routeLink": true },
+      { "date": "2030-03-13", "sections": [["timeline", 5], ["notes", 3]], "map": false, "routeLink": false },
+      { "date": "2030-03-14", "sections": [["timeline", 8], ["route", 7], ["meals", 1]], "map": true, "routeLink": true },
+      { "date": "2030-03-15", "sections": [["timeline", 4], ["timeline", 3], ["budget", 5], ["notes", 3], ["meals", 2]], "map": false, "routeLink": false },
+      { "date": "2030-03-16", "sections": [["timeline", 6], ["meals", 1]], "map": true, "routeLink": true }
+    ],
+    "memo": [["notes", 3], ["notes", 2], ["checklist", 4]],
+    "totalSections": 21,
+    "leafValues": 652
+  },
+  "pass": {
+    "structure": "書き出した HTML が、fixture を render した HTML と同じ数を持つ：日のパネル 5＋メモ 1、日ごとのカード数 [6,2,3,5,2]＋メモ 3、カードごとの項目数が上の表と同じ、地図（svg.map）3 枚。",
+    "content": "作り直した JSON と fixture の、値の違い（キーの順番は無視）が 0 件。違いがあれば、パスを全部書き出す。目標は 0、5 件以下なら「ほぼ再現」、それより多ければ不合格。",
+    "validate": "残るエラーが fixture 自身のエラー数を超えない。fixture は、この答えを書いた時点で 28 エラー・6 警告（validate.mjs の isPlanned が未実装で、出典のない『予定の時刻・見積もりの金額』がすべてエラーになるため）。fixture にないパスのエラーが 1 件でもあれば、代役の入力ミスか画面の欠陥として数える。",
+    "localOnly": "代役の実行中、にせ claude（SHIORI_CLAUDE_CMD）が呼ばれた回数が 0。",
+    "noEscape": "画面の欄で入れられず、JSON を直接いじった箇所が 0（代役スクリプトは ops.mjs の操作しか使わない）。"
+  },
+  "record": [
+    "操作の回数（欄への入力／ボタン・選択）と、打った文字数",
+    "人が同じ操作をしたときの時間の見積もり（式と前提を書く。実測ではない）",
+    "スクリプトの実行時間（参考。人の時間ではない）",
+    "やりにくかった点（画面を実際に動かして気づいたことを含む）"
+  ]
+}

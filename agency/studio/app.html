@@ -1,0 +1,1240 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="referrer" content="no-referrer">
+<title>SHIORI Studio</title>
+<style>
+:root{
+  --paper:#F3F1EC; --surface:#FFFFFF; --sunk:#F8F7F3; --ink:#14252E; --mute:#5D6E77; --faint:#8A979D;
+  --line:#DDD9CF; --accent:#0E7C74; --accent-soft:#E4F1EF; --danger:#B3261E; --danger-soft:#FBECEA;
+  --warn:#8A5A00; --warn-soft:#FBF3DF; --send:#7A3E9D; --send-soft:#F3EAF8;
+}
+*{box-sizing:border-box}
+html,body{height:100%}
+body{margin:0;background:var(--paper);color:var(--ink);font:14.5px/1.65 "Hiragino Sans","Yu Gothic UI","Meiryo",system-ui,sans-serif;display:grid;grid-template-rows:auto 1fr;overflow:hidden}
+button,input,select,textarea{font:inherit;color:inherit}
+button{cursor:pointer}
+:focus-visible{outline:2px solid var(--accent);outline-offset:1px}
+
+/* ---- 上の帯 ---- */
+header.bar{display:flex;align-items:center;gap:14px;padding:9px 18px;background:var(--surface);border-bottom:1px solid var(--line)}
+.brand{font-weight:800;letter-spacing:.04em;white-space:nowrap}
+.brand small{font-weight:600;color:var(--mute);margin-left:8px;letter-spacing:0;font-size:12px}
+.hname{flex:1;min-width:0;color:var(--mute);font-size:13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.pill{font-size:12px;font-weight:700;padding:3px 11px;border-radius:99px;border:1px solid var(--line);background:var(--sunk);color:var(--mute);white-space:nowrap}
+.pill.local{border-color:#BFDAD6;background:var(--accent-soft);color:var(--accent)}
+.pill.send{border-color:#D9C2E6;background:var(--send-soft);color:var(--send)}
+.checkbadge{border:1px solid var(--line);background:var(--surface);border-radius:99px;padding:4px 13px;font-size:12.5px;font-weight:700;white-space:nowrap}
+.checkbadge.err{border-color:#E7B5B0;background:var(--danger-soft);color:var(--danger)}
+.checkbadge.warn{border-color:#E6D19A;background:var(--warn-soft);color:var(--warn)}
+.checkbadge.ok{border-color:#BFDAD6;background:var(--accent-soft);color:var(--accent)}
+
+/* ---- 3 列 ---- */
+main{display:grid;grid-template-columns:172px minmax(0,1fr) 436px;min-height:0}
+nav.steps{padding:16px 10px;border-right:1px solid var(--line);display:flex;flex-direction:column;gap:3px;overflow:auto}
+nav.steps button{display:flex;gap:9px;align-items:baseline;text-align:left;border:0;background:none;padding:9px 11px;border-radius:8px;font-weight:600;color:var(--mute)}
+nav.steps button i{font-style:normal;font-size:11px;font-weight:800;color:var(--faint);font-variant-numeric:tabular-nums}
+nav.steps button:hover{background:#EAE7DF}
+nav.steps button[aria-current="true"]{background:var(--ink);color:#fff}
+nav.steps button[aria-current="true"] i{color:#9FB3BC}
+nav.steps .cnt{margin-left:auto;font-size:11px;font-weight:800;border-radius:99px;padding:0 7px;background:var(--danger);color:#fff}
+nav.steps .cnt.w{background:#C99A2E}
+#editor{overflow:auto;padding:22px 26px 80px;scroll-behavior:smooth}
+aside.pv{border-left:1px solid var(--line);background:#E6E3DB;display:flex;flex-direction:column;align-items:center;padding:14px 0 16px;min-height:0}
+.pvhead{font-size:12px;color:var(--mute);font-weight:700;margin-bottom:8px}
+.phone{flex:1;min-height:0;width:394px;border:2px solid var(--ink);border-radius:22px;overflow:hidden;background:#E8ECEC;position:relative}
+.phone iframe{width:100%;height:100%;border:0;display:block}
+.pvnote{position:absolute;left:8px;right:8px;top:8px;background:var(--warn-soft);border:1px solid #E6D19A;color:var(--warn);border-radius:8px;padding:6px 10px;font-size:12px;z-index:2}
+
+/* ---- 編集欄 ---- */
+h2{font-size:19px;margin:0 0 4px;font-weight:800}
+p.lead{margin:0 0 18px;color:var(--mute);max-width:62em}
+h3{font-size:13px;margin:22px 0 8px;font-weight:800;color:var(--mute);letter-spacing:.06em}
+.box{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:14px 16px;margin-bottom:14px}
+.box>legend,.boxtitle{font-weight:800;font-size:13.5px;padding:0 6px}
+fieldset.box{min-width:0}
+.grid{display:flex;flex-wrap:wrap;gap:10px 12px;align-items:flex-end}
+label.f{display:flex;flex-direction:column;gap:3px;flex:1 1 220px;min-width:0}
+label.f>span{font-size:11.5px;font-weight:700;color:var(--mute)}
+label.f.t-short{flex:0 0 96px}
+label.f.t-date{flex:0 0 156px}
+label.f.t-color{flex:0 0 118px}
+label.f.t-num{flex:0 0 110px}
+label.f.t-coord{flex:0 0 210px}
+label.f.t-select{flex:0 0 132px}
+label.f.t-area,label.f.t-lines,label.f.t-coords{flex:1 1 100%}
+label.f.t-bool{flex:0 0 auto;flex-direction:row;align-items:center;gap:6px;padding-bottom:7px}
+label.f.t-bool>span{font-size:13px;color:var(--ink);font-weight:600}
+input[type=text],input[type=date],select,textarea{width:100%;border:1px solid #CFCABD;border-radius:7px;padding:6px 9px;background:#fff;min-height:34px}
+textarea{resize:vertical;line-height:1.6;display:block}
+input.bad,textarea.bad{border-color:var(--danger);background:var(--danger-soft)}
+.has-err{box-shadow:inset 3px 0 0 var(--danger)}
+.has-warn{box-shadow:inset 3px 0 0 #C99A2E}
+.flash{animation:flash 1.6s ease-out}
+@keyframes flash{0%,40%{background:#FFF1B8}100%{background:transparent}}
+@media (prefers-reduced-motion:reduce){.flash{animation:none;outline:2px solid #C99A2E}#editor{scroll-behavior:auto}}
+.hint{font-size:12px;color:var(--mute);margin:6px 0 0}
+.btn{border:1px solid #BFB9AA;background:var(--surface);border-radius:8px;padding:6px 13px;font-weight:700;font-size:13px}
+.btn:hover{background:var(--sunk)}
+.btn.primary{background:var(--accent);border-color:var(--accent);color:#fff}
+.btn.primary:hover{background:#0B6A63}
+.btn.send{background:var(--send);border-color:var(--send);color:#fff}
+.btn:disabled{opacity:.45;cursor:not-allowed}
+.btn.small{padding:3px 9px;font-size:12px}
+.icon{border:1px solid transparent;background:none;border-radius:6px;width:27px;height:27px;line-height:1;color:var(--mute);font-size:13px}
+.icon:hover{background:#EAE7DF;color:var(--ink)}
+.icon.x:hover{background:var(--danger-soft);color:var(--danger)}
+.row{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.spacer{flex:1}
+
+/* 日のタブ */
+.daytabs{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 16px}
+.daytab{border:1px solid var(--line);background:var(--surface);border-radius:99px;padding:5px 14px;font-weight:700;font-size:13px}
+.daytab small{color:var(--faint);margin-left:6px;font-weight:600}
+.daytab[aria-current="true"]{background:var(--ink);border-color:var(--ink);color:#fff}
+.daytab[aria-current="true"] small{color:#9FB3BC}
+.daytab.add{border-style:dashed;color:var(--accent)}
+
+/* セクションと項目 */
+details.sec{background:var(--surface);border:1px solid var(--line);border-radius:12px;margin-bottom:12px}
+details.sec>summary{list-style:none;display:flex;align-items:center;gap:8px;padding:9px 12px;cursor:pointer}
+details.sec>summary::-webkit-details-marker{display:none}
+details.sec>summary:before{content:"▸";color:var(--faint);font-size:12px;width:10px}
+details.sec[open]>summary:before{content:"▾"}
+details.sec[open]>summary{border-bottom:1px solid #ECE9E0}
+.kind{font-size:11px;font-weight:800;color:var(--accent);background:var(--accent-soft);border-radius:5px;padding:2px 8px;white-space:nowrap}
+.sectitle{font-weight:700;flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.secbody{padding:12px 14px 14px}
+details.sub{border:1px dashed var(--line);border-radius:10px;margin:10px 0;background:var(--sunk)}
+details.sub>summary{padding:7px 12px;cursor:pointer;font-weight:700;font-size:13px;color:var(--mute)}
+details.sub>.secbody{padding-top:4px}
+.item{border:1px solid #E8E4DA;border-radius:9px;padding:8px 10px 9px;margin-bottom:8px;background:#FDFCFA}
+.itemhead{display:flex;align-items:center;gap:4px;margin-bottom:2px}
+.idx{font-size:11px;font-weight:800;color:var(--faint);min-width:20px;font-variant-numeric:tabular-nums}
+.srcrow{display:flex;gap:8px;align-items:flex-end;margin-top:8px;padding-top:8px;border-top:1px dashed #E3DFD4;flex-wrap:wrap}
+.srcrow label.f{flex:0 0 136px}
+.srcrow label.f.grow{flex:1 1 180px}
+.srcrow label.f.t-date{flex:0 0 156px}
+.empty{color:var(--faint);font-size:13px;padding:4px 2px 10px}
+
+/* 取り込み・AI */
+.modes{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:14px}
+.mode{display:block;border:1.5px solid var(--line);border-radius:12px;padding:11px 14px;background:var(--surface);cursor:pointer}
+.mode b{display:block}
+.mode span{display:block;font-size:12.5px;color:var(--mute);margin-top:2px}
+.mode input{margin-right:6px}
+.mode.on.local{border-color:var(--accent);background:var(--accent-soft)}
+.mode.on.ai{border-color:var(--send);background:var(--send-soft)}
+.consent{border:1.5px solid #D9C2E6;background:var(--send-soft);border-radius:12px;padding:12px 14px;margin-bottom:12px}
+.consent label{display:flex;gap:9px;align-items:flex-start;font-weight:700}
+.consent input{margin-top:5px}
+.consent small{display:block;color:var(--mute);font-weight:500;margin:4px 0 0 24px}
+.prop{display:flex;gap:10px;border:1px solid #E8E4DA;border-radius:9px;padding:9px 11px;margin-bottom:8px;background:#FDFCFA}
+.prop.off{opacity:.55}
+.prop .body{flex:1;min-width:0}
+.prop .meta{font-size:12px;color:var(--mute);display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.prop .ttl{font-weight:700}
+.tag{font-size:11px;font-weight:800;border-radius:5px;padding:1px 7px;background:#EAE7DF;color:var(--mute);white-space:nowrap}
+.tag.ok{background:var(--accent-soft);color:var(--accent)}
+.tag.ng{background:var(--danger-soft);color:var(--danger)}
+.tag.chk{background:var(--warn-soft);color:var(--warn)}
+blockquote.q{margin:6px 0 0;padding:5px 10px;border-left:3px solid var(--accent);background:var(--sunk);font-size:12.5px;white-space:pre-wrap;word-break:break-word}
+blockquote.q.ng{border-left-color:var(--danger)}
+blockquote.q cite{display:block;font-style:normal;color:var(--faint);font-size:11.5px}
+.msg{border-radius:10px;padding:9px 13px;margin:0 0 12px;font-size:13.5px}
+.msg.err{background:var(--danger-soft);color:var(--danger);border:1px solid #E7B5B0}
+.msg.warn{background:var(--warn-soft);color:var(--warn);border:1px solid #E6D19A}
+.msg.ok{background:var(--accent-soft);color:var(--accent);border:1px solid #BFDAD6}
+.msg.info{background:var(--sunk);color:var(--mute);border:1px solid var(--line)}
+
+/* チェック */
+.issue{display:flex;gap:10px;width:100%;text-align:left;border:1px solid #E8E4DA;border-left-width:4px;background:var(--surface);border-radius:8px;padding:8px 12px;margin-bottom:6px}
+.issue:hover{background:var(--sunk)}
+.issue.e{border-left-color:var(--danger)}
+.issue.w{border-left-color:#C99A2E}
+.issue .where{font-weight:700;font-size:12.5px;color:var(--mute);display:block}
+.issue .go{margin-left:auto;color:var(--accent);font-weight:700;font-size:12px;white-space:nowrap;align-self:center}
+/* v2：項目の横に出す点検の結果・予定の確認・出典帳 */
+.inl{flex:1 1 100%;display:flex;flex-direction:column;gap:4px;margin:4px 0 6px}
+.inlmsg{display:flex;gap:8px;align-items:baseline;width:100%;text-align:left;border:0;border-radius:6px;padding:4px 9px;font-size:12.5px;line-height:1.5}
+.inlmsg.e{background:var(--danger-soft);color:var(--danger)}
+.inlmsg.w{background:var(--warn-soft);color:var(--warn)}
+.inlmsg b{font-size:11px;white-space:nowrap}
+.inlmsg .go{margin-left:auto;font-weight:700;font-size:11.5px;white-space:nowrap;text-decoration:underline}
+.inlmsg:hover{filter:brightness(.97)}
+.daytab .cnt,.sec .cnt{font-size:10.5px;font-weight:800;border-radius:99px;padding:0 6px;margin-left:6px;background:var(--danger);color:#fff}
+.daytab .cnt.w,.sec .cnt.w{background:#C99A2E}
+.planned{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-top:8px;padding:6px 9px;border-radius:7px;background:var(--warn-soft);font-size:12.5px;color:var(--warn)}
+.askbox{margin-top:8px;border:1.5px solid #E6D19A;background:#FFFBEF;border-radius:9px;padding:10px 12px}
+.askbox p{margin:4px 0 8px;font-size:12.5px;color:var(--ink)}
+.askbox ul{margin:0 0 8px;padding-left:20px;font-size:12.5px;color:var(--danger)}
+.btn.plan{border-style:dashed;color:var(--warn);font-size:11.5px;padding:2px 8px;margin-left:6px}
+.srcpick{flex:0 0 220px}
+.draftbar{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+table.saved{border-collapse:collapse;width:100%}
+table.saved td{padding:6px 8px;border-top:1px solid #ECE9E0}
+table.saved td:first-child{font-weight:700}
+table.saved td.meta{color:var(--mute);font-weight:500;font-size:12.5px}
+table.sheetprev{border-collapse:collapse;width:100%;font-size:12.5px;margin:8px 0}
+table.sheetprev td,table.sheetprev th{border-top:1px solid #ECE9E0;padding:4px 6px;text-align:left;vertical-align:top}
+table.sheetprev th{color:var(--mute);font-weight:700}
+.qrbox{display:flex;gap:16px;align-items:flex-start;flex-wrap:wrap}
+.qrbox svg{border:1px solid var(--line);border-radius:6px;max-width:220px;height:auto}
+.bulk{border:1px dashed #BFB9AA;border-radius:9px;padding:10px 12px;margin:8px 0;background:var(--sunk)}
+.steps3{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-bottom:16px}
+.steps3 .box{margin:0}
+@media (max-width:1100px){.steps3{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<header class="bar">
+  <div class="brand">SHIORI Studio<small>旅行会社向け しおり編集（試作）</small></div>
+  <div class="hname" id="hName"></div>
+  <span class="pill local" id="hNet">外部送信：なし（ローカルのみ）</span>
+  <button class="checkbadge ok" id="hCheck" data-act="pane" data-pane="check" title="チェックの一覧を開く">チェック中…</button>
+</header>
+<main>
+  <nav class="steps" id="steps" aria-label="作業の順番"></nav>
+  <section id="editor" aria-live="off"></section>
+  <aside class="pv">
+    <div class="pvhead">お客様のスマホでの見え方</div>
+    <div class="phone"><div class="pvnote" id="pvNote" hidden></div><iframe id="preview" title="しおりのプレビュー" sandbox="allow-scripts allow-popups"></iframe></div>
+  </aside>
+</main>
+
+<script type="module">
+import * as ops from '/ops.mjs?t=__SHIORI_TOKEN__';
+import * as assist from '/assist.mjs?t=__SHIORI_TOKEN__';
+import * as sheet from '/sheet.mjs?t=__SHIORI_TOKEN__';
+import * as tpl from '/template.mjs?t=__SHIORI_TOKEN__';
+import * as recover from '/recover.mjs?t=__SHIORI_TOKEN__';
+import * as qr from '/qr.mjs?t=__SHIORI_TOKEN__';
+const TOKEN = '__SHIORI_TOKEN__';
+
+// レンダラーは agency/render.mjs をそのまま読み込む（純関数）。読めないときはサーバーの /api/render を使う。
+let renderFn = null;
+try { renderFn = (await import('/render.mjs?t=' + TOKEN)).render; } catch (e) { console.warn('render.mjs をブラウザで読めません。サーバーで描きます。', e); }
+
+const $ = (id) => document.getElementById(id);
+const editor = $('editor');
+const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const plain = (s) => String(s ?? '').replace(/\*\*/g, '');
+
+const PANES = [['basics', '基本'], ['import', '材料の取り込み'], ['days', '日程'], ['check', 'チェック'], ['advise', 'AIメモ'], ['export', '保存・書き出し']];
+const ADVICE_KIND = { crowd: '混雑', deadline: '締切', access: '足腰・移動', weather: '天候', alternative: '代わりの案', local: '現地の知識', prohibited: '持ち込み禁止' };
+const STD_FOOTER = 'ご旅行の条件は、旅行条件書・確定書面をご確認ください。';
+
+// 同意（consent）はこの変数の中だけ。保存しないので、ページを開き直すと外れる。
+const S = {
+  trip: ops.newTrip(), name: '', pane: 'basics', day: 0, dirty: false,
+  issues: { errors: [], warnings: [] }, strict: false, checked: false,
+  config: { aiEnabled: true, autosave: false, today: ops.isoToday(), dataDir: 'agency/studio/data' },
+  imp: { mode: 'local', consent: false, keep: false, busy: false, error: '', docs: [{ id: '文書1', text: '' }], proposals: [], report: null, done: '',
+    manual: { doc: 0, kind: 'timeline', date: '', time: '', tag: '', title: '', note: '', ref: '' },
+    localInfo: null, replaceCopied: true,
+    sheet: { text: '', result: null, done: '', title: '予定' } },
+  adv: { consent: false, reprompt: false, busy: false, error: '', party: '', needs: '', advice: null, picks: {}, done: '' },
+  exp: { force: false, saved: [], msg: '', err: '', q: '', copy: null, hist: null, trash: null, broken: null, restore: null, qrText: '', qrErr: '', lastHtml: null },
+  copyInfo: null,   // 前回のしおりから複製したときの、変えたところの一覧（画面に出すだけ）
+  bulk: null,       // まとめて貼り付ける欄：{ list, target, text, problems }
+  closed: new Set(),
+  ask: null,        // 「予定・見積もり」の確認の欄：{ path, note, sure, err }。開いているのは1つだけ
+  draft: null,      // 起動したときに見つかった自動保存の下書き（開くか捨てるかを担当者が選ぶ）
+  draftSavedAt: '',
+};
+window.__studio = S; // 画面の自動操作（ui_drive.mjs）と調査用
+
+async function api(method, path, body) {
+  const r = await fetch(path, { method, headers: { 'Content-Type': 'application/json', 'X-Shiori-Token': TOKEN }, body: body === undefined ? undefined : JSON.stringify(body) });
+  const j = await r.json().catch(() => ({}));
+  if (!r.ok) throw Object.assign(new Error(j.message || `HTTP ${r.status}`), { code: j.error, status: r.status, body: j });
+  return j;
+}
+
+// ================================================================ 欄
+function field(path, f, value, extra = '') {
+  const v = ops.formatValue(f.type, value);
+  const a = `data-path="${esc(path)}" data-type="${f.type}" ${extra}`;
+  let input;
+  if (f.type === 'bool') return `<label class="f t-bool"><input type="checkbox" ${a}${v ? ' checked' : ''}><span>${esc(f.label)}</span></label>`;
+  if (f.type === 'select') input = `<select ${a}><option value="">（なし）</option>${f.options.map(([k, l]) => `<option value="${esc(k)}"${k === v ? ' selected' : ''}>${esc(l)}</option>`).join('')}</select>`;
+  else if (['area', 'lines', 'coords'].includes(f.type)) {
+    const rows = Math.min(8, Math.max(2, String(v).split('\n').length + (f.type === 'area' ? 0 : 1)));
+    const ph = f.type === 'lines' ? '1行に1つ' : f.type === 'coords' ? '1行に1つ：緯度, 経度' : '**太字** が使えます';
+    input = `<textarea rows="${rows}" placeholder="${ph}" ${a}>${esc(v)}</textarea>`;
+  } else if (f.type === 'date') input = `<input type="date" value="${esc(v)}" ${a}>`;
+  else input = `<input type="text" value="${esc(v)}" ${f.type === 'coord' ? 'placeholder="緯度, 経度"' : f.type === 'color' ? 'placeholder="#0E7C74"' : f.type === 'num' ? 'inputmode="decimal"' : ''} ${a}>`;
+  return `<label class="f t-${f.type}"><span>${esc(f.label)}</span>${input}</label>`;
+}
+const fields = (base, list, obj) => list.map((f) => field(base ? `${base}.${f.key}` : f.key, f, ops.getAt(obj, f.key))).join('');
+
+function srcRow(srcPath, src) {
+  const kind = src?.kind || '';
+  const opts = ops.SRC_KINDS.map((k) => `<option value="${k}"${k === kind ? ' selected' : ''}>${esc(ops.SRC_LABEL[k])}</option>`).join('');
+  let h = `<div class="srcrow" data-anchor="${esc(srcPath)}"><label class="f"><span>出典</span><select data-src="${esc(srcPath)}" data-path="${esc(srcPath)}.kind"><option value="">（なし）</option>${opts}</select></label>`;
+  if (src) h += `<label class="f grow"><span>出典の確認先</span><input type="text" value="${esc(src.ref ?? '')}" placeholder="例：航空券の予約確認、公式サイト" data-path="${esc(srcPath)}.ref" data-type="text"></label>`
+    + `<label class="f t-date"><span>確認日</span><input type="date" value="${esc(src.checked ?? '')}" data-path="${esc(srcPath)}.checked" data-type="date"></label>`;
+  // 出典帳：この旅ですでに使った出典（種類・確認先・確認日）を、そのまま付ける
+  const book = SRC_BOOK.filter((b) => !(src && b.kind === src.kind && b.ref === src.ref && b.checked === src.checked));
+  if (book.length) h += `<label class="f srcpick"><span>出典帳から付ける</span><select data-srcpick="${esc(srcPath)}"><option value="">（選ぶ）</option>${book.map((b) => `<option value="${SRC_BOOK.indexOf(b)}">${esc(assist.sourceLabel(b))}</option>`).join('')}</select></label>`;
+  if (src?.kind === 'ai') h += `<p class="hint" style="flex:1 1 100%;color:var(--warn)">AI の推定（未確認）です。しおりには「未確認」と出ます。予約確認書や公式で確かめたら、種類を付け替えて確認日を入れてください。</p>`;
+  return h + '</div>';
+}
+let SRC_BOOK = [];   // 描くたびに作り直す（assist.collectSources）
+const ctl = (path, n, dup = false) => `<span class="spacer"></span>${dup ? `<button class="icon" data-act="dup" data-path="${esc(path)}" title="複製してすぐ下に入れる" aria-label="${esc(n)}を複製">⧉</button>` : ''}<button class="icon" data-act="mv" data-path="${esc(path)}" data-delta="-1" title="上へ" aria-label="上へ">↑</button><button class="icon" data-act="mv" data-path="${esc(path)}" data-delta="1" title="下へ" aria-label="下へ">↓</button><button class="icon x" data-act="rm" data-path="${esc(path)}" title="消す" aria-label="${esc(n)}を消す">✕</button>`;
+
+/**
+ * 「予定・見積もり」（planned: true）。自動では付けない。担当者が行ごとに「予定・見積もりにする…」を押し、
+ * 理由を書いて「外で決まっている値ではない」ことを確かめたときだけ付く。
+ */
+function plannedBlock(p, it, kind) {
+  if (!ops.canPlan(kind, it)) return '';
+  if (it.planned === true) return `<div class="planned"><span class="tag chk">予定・見積もり</span><span>出典なしでもエラーにしない行です（担当者が確認${it.plannedChecked ? `：${esc(it.plannedChecked)}` : ''}）。理由：${esc(it.plannedNote || '（理由なし）')}</span><span class="spacer"></span><button class="btn small" data-act="planned-off" data-path="${esc(p)}">取り消す</button></div>`;
+  if (S.ask?.path !== p) return '';
+  const A = S.ask, risks = ops.plannedRisks(it);
+  const ready = A.sure && A.note.trim().length >= ops.PLANNED_MIN_NOTE;
+  return `<div class="askbox" data-anchor="${esc(p)}!ask" role="group" aria-label="予定・見積もりの確認">
+    <b>この行を「予定・見積もり」として扱いますか？</b>
+    <p>自分たちで決めた予定（集合・自由行動・休憩など）や、見積もりの金額にだけ使います。<b>便や電車の時刻、営業時間、料金、予約番号など外で決まっている値には使わず、出典を付けてください。</b>確定すると、この行は出典がなくてもエラーになりません。</p>
+    ${risks.length ? `<ul>${risks.map((r) => `<li>${esc(r)}</li>`).join('')}</ul>` : ''}
+    <label class="f"><span>理由（必須・${ops.PLANNED_MIN_NOTE}字以上。しおりには出ません）</span><textarea rows="2" placeholder="例：ホテルを出る時刻はお客様と決めた予定" data-ui="ask.note" data-relight="ask">${esc(A.note)}</textarea></label>
+    <label class="f t-bool"><input type="checkbox" data-ui="ask.sure" data-relight="ask"${A.sure ? ' checked' : ''}><span>外で決まっている値（便・時刻表・営業時間・料金・予約番号）ではないことを確かめました</span></label>
+    ${A.err ? `<div class="msg err">${esc(A.err)}</div>` : ''}
+    <div class="row"><button class="btn primary" data-act="planned-ok"${ready ? '' : ' disabled'}>予定・見積もりとして確定する</button><button class="btn" data-act="planned-cancel">やめる</button></div></div>`;
+}
+
+/** 項目の並び（items / steps / cands / legs / pins / lines）を編集する欄。 */
+function listEditor(listPath, arr, o) {
+  const items = (arr || []).map((it, i) => {
+    const p = `${listPath}[${i}]`;
+    let body;
+    if (o.strings) body = `<textarea rows="2" placeholder="**太字** が使えます" data-path="${esc(p)}" data-type="text">${esc(it)}</textarea>`;
+    else {
+      const fl = o.fieldsOf ? o.fieldsOf(it) : o.fields;
+      const variant = o.variantKey ? `<label class="f t-select"><span>${esc(o.variantLabel)}</span><select data-variant="${esc(p)}.${o.variantKey}">${o.variants.map(([k, l]) => `<option value="${k}"${it?.[o.variantKey] === k ? ' selected' : ''}>${esc(l)}</option>`).join('')}</select></label>` : '';
+      body = `<div class="grid">${variant}${fields(p, fl, it || {})}</div>${o.src ? srcRow(p + '.src', it?.src) : ''}${plannedBlock(p, it, o.kind)}`;
+    }
+    const plan = !o.strings && ops.canPlan(o.kind, it) && it.planned !== true && S.ask?.path !== p
+      ? `<button class="btn plan" data-act="planned-ask" data-path="${esc(p)}" title="この行の時刻・金額が、自分たちで決めた予定・見積もりのときだけ">予定・見積もりにする…</button>` : '';
+    return `<div class="item" data-anchor="${esc(p)}"><div class="itemhead"><span class="idx">${i + 1}</span>${plan}${ctl(p, o.itemLabel, true)}</div>${body}</div>`;
+  }).join('');
+  const add = o.variants
+    ? o.variants.map(([k, l]) => `<button class="btn small" data-act="item-add" data-list="${esc(listPath)}" data-kind="${esc(o.kind || '')}" data-variant="${k}">＋ ${esc(l)}を追加</button>`).join(' ')
+    : `<button class="btn small" data-act="item-add" data-list="${esc(listPath)}" data-kind="${esc(o.kind || '')}">＋ ${esc(o.itemLabel)}を追加</button>`;
+  const target = o.kind || (listPath.endsWith('map.pins') ? 'map.pins' : listPath.endsWith('map.lines') ? 'map.lines' : '');
+  const bulkBtn = target && assist.rowSpec(target) ? `<button class="btn small" data-act="bulk-open" data-list="${esc(listPath)}" data-target="${esc(target)}" title="Excel やメモから、何行もまとめて貼り付けて入れる">まとめて貼り付け…</button>` : '';
+  return `<div class="items" data-anchor="${esc(listPath)}">${items || `<div class="empty">まだ${esc(o.itemLabel)}がありません。</div>`}<div class="row">${add}${bulkBtn}</div>${S.bulk?.list === listPath ? bulkBox(target) : ''}</div>`;
+}
+/** まとめて貼り付ける欄。タイムラインは「09:15 内容 / 補足」の行、ほかは「欄の名前＝値｜…」かタブ区切りの表（1行目が欄の名前）。 */
+function bulkBox(target) {
+  const B = S.bulk, spec = assist.rowSpec(target);
+  const names = spec.strings ? '1行に1つ' : (spec.variantKey ? [spec.variantLabel, ...new Set(Object.values(spec.variantFields).flat().map((f) => f.label))] : spec.fields.map((f) => f.label)).concat(spec.src ? ['出典', '出典の確認先', '確認日'] : []).join('・');
+  const ph = target === 'timeline' ? '09:15 オーチャード駅 発 / 補足\n★10:00 ガーデンズ 到着\n昼食（時刻なし）' : spec.strings ? '1行に1つ' : '欄の名前＝値｜欄の名前＝値\n（または、1行目が欄の名前のタブ区切りの表）';
+  return `<div class="bulk" data-anchor="${esc(B.list)}!bulk"><b style="font-size:13px">まとめて貼り付け</b>
+    <p class="hint" style="margin:2px 0 6px">使える欄：${esc(names)}${target === 'timeline' ? '。「時刻 内容 / 補足」の行もそのまま読めます（行頭の★で強調）' : ''}。読めない行は入れずに、下に理由を出します。「予定・見積もり」にはしません。</p>
+    <textarea rows="6" placeholder="${esc(ph)}" data-ui="bulk.text">${esc(B.text)}</textarea>
+    ${(B.problems || []).length ? `<div class="msg warn">入れなかった行：<ul style="margin:4px 0 0;padding-left:20px">${B.problems.slice(0, 20).map((x) => `<li>${x.line} 行目：${esc(x.reason)}${x.text ? `（${esc(x.text.slice(0, 60))}）` : ''}</li>`).join('')}</ul></div>` : ''}
+    ${B.done ? `<div class="msg ok">${esc(B.done)}</div>` : ''}
+    <div class="row"><button class="btn primary small" data-act="bulk-apply">読み取って入れる</button><button class="btn small" data-act="bulk-close">閉じる</button></div></div>`;
+}
+
+function sectionEditor(p, sec, i) {
+  const spec = ops.SECTION_SPEC[sec?.kind];
+  if (!spec) return `<details class="sec" open data-anchor="${esc(p)}"><summary><span class="kind">不明</span><span class="sectitle">${esc(sec?.kind)}</span>${ctl(p, 'セクション')}</summary><div class="secbody"><div class="msg err">この種類（${esc(sec?.kind)}）は編集できません。</div></div></details>`;
+  let body = `<div class="grid">${fields(p, ops.SECTION_FIELDS, sec)}</div>`;
+  if (spec.own) body += `<div class="grid" style="margin-top:10px">${fields(p, spec.own, sec)}</div>`;
+  if (spec.ownSrc) body += srcRow(p + '.src', sec.src);
+  if (sec.kind === 'promo') body += `<p class="hint">この枠は「旅行会社からのご提案（広告）」と表示されます。文言と料金は、貴社が入力した文字だけを表示します（AI は書きません）。</p>`;
+  if (spec.list) body += `<h3>${esc(spec.itemLabel)}</h3>` + listEditor(`${p}.${spec.list}`, sec[spec.list], {
+    kind: sec.kind, itemLabel: spec.itemLabel, strings: spec.strings, src: spec.src, fields: spec.fields,
+    fieldsOf: spec.variantKey ? (it) => ops.itemFields(sec.kind, it) : null,
+    variantKey: spec.variantKey, variantLabel: spec.variantLabel, variants: spec.variants,
+  });
+  const n = spec.list ? (sec[spec.list] || []).length : null;
+  return `<details class="sec"${S.closed.has(p) ? '' : ' open'} data-anchor="${esc(p)}"><summary><span class="kind">${esc(spec.label)}</span><span class="sectitle">${esc(sec.title || '（タイトルなし）')}${n === null ? '' : ` <small style="color:var(--faint)">${n}件</small>`}${cntBadge(countUnder(p))}</span>${ctl(p, 'セクション', true)}</summary><div class="secbody">${body}</div></details>`;
+}
+function sectionsEditor(container, sections) {
+  const list = (sections || []).map((s, i) => sectionEditor(`${container}.sections[${i}]`, s, i)).join('');
+  const kinds = ops.SECTION_KINDS.map((k) => `<option value="${k}">${esc(ops.SECTION_SPEC[k].label)}</option>`).join('');
+  return `<h3>セクション</h3>${list || '<div class="empty">まだセクションがありません。下から足してください。</div>'}
+  <div class="row box" style="padding:10px 12px"><label for="newKind" style="font-weight:700;font-size:13px">セクションを足す</label><select id="newKind" style="width:190px">${kinds}</select><button class="btn" data-act="sec-add" data-container="${esc(container)}">＋ 追加</button></div>`;
+}
+
+/** path の中（その path 自身を含む）にある点検の件数。 */
+function countUnder(p) {
+  const under = (x) => x.path === p || x.path.startsWith(p + '.') || x.path.startsWith(p + '[');
+  return { e: S.issues.errors.filter(under).length, w: S.issues.warnings.filter(under).length };
+}
+const cntBadge = (c) => (c.e ? `<span class="cnt" title="エラー ${c.e} 件">${c.e}</span>` : c.w ? `<span class="cnt w" title="注意 ${c.w} 件">${c.w}</span>` : '');
+
+// ================================================================ 各画面
+function paneBasics() {
+  const T = S.trip;
+  const rate = T.trip?.currency?.rate !== undefined;
+  return `<h2>1. 旅行の基本</h2><p class="lead">表紙に出る内容です。入れるたびに、右の見え方が変わります。</p>
+  <fieldset class="box"><legend>旅行会社</legend><div class="grid">${fields('', ops.AGENCY_FIELDS, T)}</div>
+    <p class="hint">しおりは契約書面の代わりにはなりません。フッターに一文を入れておくと安心です。 <button class="btn small" data-act="footer-std">「${STD_FOOTER}」を足す</button></p></fieldset>
+  <fieldset class="box"><legend>旅行</legend><div class="grid">${fields('', ops.TRIP_FIELDS, T)}</div>
+    ${rate ? `<p class="hint" style="margin-top:12px">両替レートには出典が必要です。</p>${srcRow('trip.currency.rateSrc', T.trip.currency.rateSrc)}` : ''}</fieldset>
+  <div class="row"><button class="btn primary" data-act="days-from-range">出発日〜帰着日の日程を作る</button><span class="hint" style="margin:0">いま ${(T.days || []).length} 日分あります。足りない日だけを足します。</span></div>`;
+}
+
+function dayTabs() {
+  const days = S.trip.days || [];
+  const md = (d) => (ops.isISODate(d) ? `${+d.slice(5, 7)}/${+d.slice(8, 10)}` : '日付なし');
+  const c = ops.issueCounts(S.issues, days.length);
+  return `<div class="daytabs">${days.map((d, i) => `<button class="daytab" data-act="day" data-day="${i}" aria-current="${S.day === i}">${esc(d.label || `DAY ${i + 1}`)}<small>${md(d.date)}</small>${cntBadge(c.days[i] || { e: 0, w: 0 })}</button>`).join('')}
+    <button class="daytab" data-act="day" data-day="memo" aria-current="${S.day === 'memo'}">共通メモ${cntBadge(c.memo)}</button>
+    <button class="daytab add" data-act="day-add">＋ 日を追加</button></div>`;
+}
+function paneDays() {
+  const days = S.trip.days || [];
+  let h = `<h2>3. 日程</h2><p class="lead">日ごとに、予定・経路・食事・メモなどのセクションを並べます。時刻や料金には出典（どこで確かめたか）を付けます。</p>${dayTabs()}`;
+  if (S.day === 'memo') {
+    const memo = S.trip.memo;
+    return h + `<div class="box"><div class="grid"><label class="f"><span>共通メモのタイトル</span><input type="text" value="${esc(memo?.title ?? '')}" data-path="memo.title" data-type="text" placeholder="例：5日間ずっと使うメモ"></label></div>
+      <p class="hint">最後のタブに出ます。お金・気候・事前確認リストなど、毎日使う内容を入れます。${memo ? ' <button class="btn small" data-act="rm" data-path="memo">共通メモをなくす</button>' : ''}</p></div>` + sectionsEditor('memo', memo?.sections);
+  }
+  if (!days.length) return h + `<div class="msg info">まだ日がありません。「1. 基本」で出発日と帰着日を入れて「日程を作る」を押すか、「＋ 日を追加」を押してください。</div>`;
+  if (S.day >= days.length) S.day = days.length - 1;
+  const i = S.day, p = `days[${i}]`, d = days[i];
+  const hasRoute = !!d.routeLink, hasMap = !!d.map;
+  h += `<div class="box" data-anchor="${p}"><div class="row" style="margin-bottom:8px"><span class="boxtitle">${i + 1}日目</span><span class="spacer"></span>
+      <button class="btn small" data-act="day-mv" data-delta="-1">← 前へ</button><button class="btn small" data-act="day-mv" data-delta="1">後ろへ →</button><button class="btn small" data-act="day-dup">この日を複製</button><button class="btn small" data-act="day-rm">この日を消す</button></div>
+    <div class="grid">${fields(p, ops.DAY_FIELDS, d)}</div>
+    <details class="sub"${hasRoute || S.closed.has(p + '.routeLink!open') ? ' open' : ''} data-anchor="${p}.routeLink"><summary>地図アプリへの経路リンク（任意）${hasRoute ? '・入力あり' : ''}</summary><div class="secbody"><div class="grid">${fields(p, ops.ROUTELINK_FIELDS, d)}</div></div></details>
+    <details class="sub"${hasMap || S.closed.has(p + '.map!open') ? ' open' : ''} data-anchor="${p}.map"><summary>略図（任意）${hasMap ? `・ピン ${(d.map.pins || []).length} 個` : ''}</summary><div class="secbody">
+      <div class="grid">${fields(p, [ops.MAP_CAPTION], d)}</div>
+      <h3>ピン（2個以上で地図が出ます）</h3>${listEditor(`${p}.${ops.MAP_PINS.list}`, d.map?.pins, ops.MAP_PINS)}
+      <h3>線</h3>${listEditor(`${p}.${ops.MAP_LINES.list}`, d.map?.lines, ops.MAP_LINES)}
+      ${(d.map?.pins || []).length >= 2 ? '<div class="row"><button class="btn small" data-act="connect-pins">ピンを並び順に線でつなぐ（ない線だけ足す）</button></div>' : ''}</div></details>
+  </div>` + sectionsEditor(p, d.sections);
+  return h;
+}
+
+function proposalHtml(pr, i) {
+  const it = pr.item, src = it.src;
+  const quotes = (pr.quotes || []).map((q) => `<blockquote class="q${q.inSource ? '' : ' ng'}">${esc(q.quote)}<cite>${esc(q.doc)}${q.value ? `・${esc(q.value)}` : ''}　${q.inSource ? '原文に一致' : '原文に見つかりません'}</cite></blockquote>`).join('');
+  const missing = (pr.missing || []).map((v) => `<span class="tag ng">原文に見つからない値：${esc(v)}</span>`).join(' ');
+  return `<div class="prop${pr.accept ? '' : ' off'}"><input type="checkbox" data-ui="imp.proposals[${i}].accept" data-rerender="1" ${pr.accept ? 'checked' : ''} aria-label="採用する"><div class="body">
+    <div class="meta"><span class="tag">${esc(pr.date)}</span><span class="tag">${esc(ops.SECTION_SPEC[pr.kind]?.label || pr.kind)}</span>
+      ${src?.kind === 'ai' ? '<span class="tag ng">未確認（AIの推定）</span>' : src ? `<span class="tag ok">出典：${esc(ops.SRC_LABEL[src.kind] || src.kind)}・${esc(src.ref)}</span>` : '<span class="tag chk">出典なし</span>'}
+      ${pr.manual ? '<span class="tag">手入力</span>' : ''} ${missing}</div>
+    <div class="ttl">${it.time ? esc(it.time) + '　' : ''}${it.tag ? `［${esc(it.tag)}］` : ''}${esc(plain(it.title))}</div>${it.note ? `<div style="font-size:13px;color:var(--mute)">${esc(plain(it.note))}</div>` : ''}
+    ${quotes || (pr.manual ? '' : '<div class="hint">引用はありません（予約のまとめの行など）。</div>')}</div>
+    ${pr.manual ? `<button class="icon x" data-act="prop-rm" data-i="${i}" title="候補から消す" aria-label="候補から消す">✕</button>` : ''}</div>`;
+}
+function paneImport() {
+  const I = S.imp, ai = I.mode === 'ai', M = I.manual;
+  const hasText = I.docs.some((d) => d.text.trim());
+  const docs = I.docs.map((d, i) => `<div class="box"><div class="row" style="margin-bottom:6px"><label class="f" style="flex:0 0 240px"><span>文書の名前（出典に使います）</span><input type="text" value="${esc(d.id)}" data-ui="imp.docs[${i}].id"></label><span class="spacer"></span>${I.docs.length > 1 ? `<button class="btn small" data-act="doc-rm" data-i="${i}">この文書を消す</button>` : ''}</div>
+    <textarea rows="7" placeholder="予約確認メールの本文を、ここに貼り付けます。" data-ui="imp.docs[${i}].text" data-relight="1">${esc(d.text)}</textarea></div>`).join('');
+  const accepted = I.proposals.filter((p) => p.accept).length;
+  const copied = tpl.countCopied(S.trip);
+  let h = `<h2>2. 材料の取り込み</h2><p class="lead">手元の材料から、しおりの中身を入れます。どれも AI を使わず、この PC の中だけで読みます。読んだ値は1件ずつ確かめてから入れます。</p>
+  <div class="steps3">
+    <div class="box"><b>A. 前回のしおりから</b><p class="hint">同じコースなら、保存してあるしおりを複製して日付をずらします。「6. 保存・書き出し」の一覧の「複製」から。</p><button class="btn small" data-act="pane" data-pane="export">保存の一覧へ</button></div>
+    <div class="box"><b>B. 日程表（Excel・CSV）</b><p class="hint">表の行をそのまま貼り付けると、日ごとの予定になります。<a href="#sheetbox" data-act="scroll" data-to="sheetbox">下の欄へ</a></p></div>
+    <div class="box"><b>C. 予約確認メール</b><p class="hint">メールの本文を貼り付けて「この PC の中で読み取る」。便・ホテル・列車・送迎・レストラン・入場券の書式を読みます。</p></div>
+  </div>
+  ${S.copyInfo ? copyInfoBox() : ''}
+  ${sheetBox()}
+  <h3 id="docsbox">C. 予約確認メール</h3>
+  <div class="modes" role="radiogroup" aria-label="取り込みの方法">
+    <label class="mode local${ai ? '' : ' on'}"><b><input type="radio" name="impmode" value="local" data-ui="imp.mode" data-rerender="1"${ai ? '' : ' checked'}>ローカルのみ（AIを使わない）</b><span>貼り付けた文章は、この PC の外に出ません。項目は見ながら手で入れます。</span></label>
+    <label class="mode ai${ai ? ' on' : ''}"><b><input type="radio" name="impmode" value="ai" data-ui="imp.mode" data-rerender="1"${ai ? ' checked' : ''}${S.config.aiEnabled ? '' : ' disabled'}>AIで読み取る（外部に送信）</b><span>${S.config.aiEnabled ? '文章を Anthropic のサーバーに送り、AI が時刻や予約番号を読み取ります。同意が必要です。' : 'このサーバーは AI を使わない設定で起動しています。'}</span></label>
+  </div>${docs}<div class="row" style="margin-bottom:16px"><button class="btn small" data-act="doc-add">＋ 文書を追加</button></div>`;
+  if (!ai) {
+    h += `<div class="row" style="margin-bottom:12px"><button class="btn primary" data-act="import-local"${hasText ? '' : ' disabled'}>この PC の中で読み取る（AIを使わない）</button>
+      <span class="hint" style="margin:0">「予約番号：…」「出発：…」のような決まった書き方だけを読みます。読めた値には原文の行を付けます。</span></div>`;
+    if (I.localInfo) h += localInfoBox(I.localInfo);
+    h += `<details class="sub" id="manualbox" data-anchor="imp!manual"${I.proposals.some((p) => p.manual) || S.closed.has('imp!manual!open') ? ' open' : ''}><summary>読めなかった項目を手で入れる</summary><div class="secbody"><fieldset class="box"><legend>項目を手で入れる</legend><div class="grid">
+      <label class="f t-select"><span>出典の文書</span><select data-ui="imp.manual.doc" data-num="1">${I.docs.map((d, i) => `<option value="${i}"${+M.doc === i ? ' selected' : ''}>${esc(d.id)}</option>`).join('')}</select></label>
+      <label class="f t-select"><span>入れる場所</span><select data-ui="imp.manual.kind" data-rerender="1"><option value="timeline"${M.kind === 'timeline' ? ' selected' : ''}>予定（タイムライン）</option><option value="flights"${M.kind === 'flights' ? ' selected' : ''}>フライト</option></select></label>
+      <label class="f t-date"><span>日付</span><input type="date" value="${esc(M.date)}" data-ui="imp.manual.date"></label>
+      ${M.kind === 'timeline' ? `<label class="f t-short"><span>時刻</span><input type="text" value="${esc(M.time)}" placeholder="11:35" data-ui="imp.manual.time"></label>` : `<label class="f t-short"><span>種類</span><input type="text" value="${esc(M.tag)}" placeholder="往路" data-ui="imp.manual.tag"></label>`}
+      <label class="f"><span>内容</span><input type="text" value="${esc(M.title)}" data-ui="imp.manual.title"></label>
+      <label class="f"><span>補足</span><input type="text" value="${esc(M.note)}" data-ui="imp.manual.note"></label>
+      <label class="f" style="flex:0 0 170px"><span>予約番号</span><input type="text" value="${esc(M.ref)}" data-ui="imp.manual.ref"></label>
+      <button class="btn primary" data-act="manual-add">候補に追加</button></div>
+      <p class="hint">入れた時刻と予約番号が、貼り付けた文書のどの行にあるかを自動で探して表示します（この PC の中だけで照合）。</p></fieldset></div></details>`;
+  } else {
+    h += `<div class="consent"><label><input type="checkbox" data-ui="imp.consent" data-rerender="1"${I.consent ? ' checked' : ''}>予約確認書の内容がAnthropicのサーバーに送られます。お客様の氏名や予約番号が含まれることを確かめ、送信に同意します。</label>
+      <small>この同意は保存されません。ページを開き直すと外れます。送るのは、上に貼り付けた文書だけです。</small></div>
+      <div class="row" style="margin-bottom:14px"><button class="btn send" data-act="import-run"${I.consent && hasText && !I.busy ? '' : ' disabled'}>${I.busy ? 'AIが読み取り中…（1〜2分）' : 'AIで読み取る（外部に送信）'}</button>
+      <label class="f t-bool" style="padding:0"><input type="checkbox" data-ui="imp.keep"${I.keep ? ' checked' : ''}><span>原文で確かめられなかった時刻も「未確認」として残す</span></label></div>`;
+  }
+  if (I.error) h += `<div class="msg err">${esc(I.error)}</div>`;
+  if (I.done) h += `<div class="msg ok">${esc(I.done)}</div>`;
+  if (I.report) {
+    const r = I.report, u = r.ungrounded || [];
+    h += `<div class="msg ${u.length ? 'warn' : 'info'}">AI の読み取り結果：原文で確かめた値 ${r.stats?.verifiedValues ?? 0} 件／確かめられず捨てた値 ${r.stats?.dropped ?? 0} 件／未確認として残した値 ${r.stats?.markedAi ?? 0} 件／注意 ${r.stats?.warnings ?? 0} 件
+      ${u.length ? `<ul style="margin:6px 0 0;padding-left:20px">${u.slice(0, 20).map((x) => `<li>${esc(x.doc ?? '?')}：${esc(x.field)} = ${esc(JSON.stringify(x.value))}（${esc(x.reason)} → ${x.action === 'marked_ai' ? '未確認として残した' : '捨てた'}）</li>`).join('')}</ul>` : ''}</div>`;
+  }
+  h += `<h3>候補（${I.proposals.length} 件）</h3>${I.proposals.map(proposalHtml).join('') || '<div class="empty">まだ候補がありません。</div>'}
+    ${copied ? `<label class="f t-bool"><input type="checkbox" data-ui="imp.replaceCopied"${I.replaceCopied ? ' checked' : ''}><span>同じ便・同じ時刻の「前回のしおりの写し」の行（${copied} 件あります）を、今回の予約の行で置き換える</span></label>` : ''}
+    <div class="row"><button class="btn primary" data-act="prop-apply"${accepted ? '' : ' disabled'}>採用した ${accepted} 件を日程に入れる</button>${I.proposals.length ? '<span class="hint" style="margin:0">チェックを外した候補は入りません。</span>' : ''}</div>`;
+  return h;
+}
+/** この PC の中での読み取りの結果：文書ごとの種類と、読まなかった行（時刻があるのに使わなかった行）。 */
+function localInfoBox(info) {
+  const TYPE = { flight: '航空券', rail: '鉄道', hotel: '宿', restaurant: 'レストラン', ticket: '入場券', tour: 'ツアー', transfer: '送迎', other: '不明' };
+  const rows = info.docs.map((d) => `<li><b>${esc(d.id)}</b>：${esc(TYPE[d.type] || d.type)}${d.isChange ? '（変更のお知らせ）' : ''}・予約番号 ${esc(d.ref || 'なし')}・予定 ${d.events} 件${d.skipped.length ? `<ul>${d.skipped.slice(0, 8).map((x) => `<li>${x.line} 行目「${esc(x.text.trim().slice(0, 50))}」は入れていません：${esc(x.reason)}</li>`).join('')}</ul>` : ''}</li>`).join('');
+  const dropped = info.dropped || [];
+  return `<div class="msg ${info.docs.some((d) => d.skipped.length || d.type === 'other') || dropped.length ? 'warn' : 'info'}">この PC の中での読み取り：<ul style="margin:4px 0 0;padding-left:20px">${rows}</ul>
+    ${dropped.length ? `<div>原文の行から読み直せず捨てた値：${dropped.length} 件（${esc(dropped.slice(0, 5).map((u) => `${u.doc}：${u.field}`).join('、'))}）</div>` : ''}
+    <div class="hint">読めなかった時刻は、原文を見ながら「手で入れる」から足してください。読み取りは書き方の決まりだけで動いていて、日付の計算や推測はしません。</div></div>`;
+}
+/** B. 日程表の貼り付け */
+function sheetBox() {
+  const X = S.imp.sheet, r = X.result;
+  let h = `<h3 id="sheetbox">B. 日程表（Excel・Google スプレッドシート・CSV）</h3><div class="box">
+    <p class="hint" style="margin-top:0">表の範囲をコピーして、そのまま貼り付けます。1行目は見出し（<b>日付・時刻・内容・補足</b>。あれば <b>出典・出典の確認先・確認日・強調</b>）。日付が空の行は上の行と同じ日です。年のない日付・「1日目」は「1. 基本」の出発日から読みます。</p>
+    <textarea rows="6" placeholder="日付&#9;時刻&#9;内容&#9;補足&#10;2026/10/3&#9;8:30&#9;東京駅に集合&#9;八重洲中央口&#10;&#9;12:00&#9;昼食&#9;" data-ui="imp.sheet.text">${esc(X.text)}</textarea>
+    <div class="row" style="margin-top:8px"><label class="f" style="flex:0 0 200px"><span>入れるセクションの名前</span><input type="text" value="${esc(X.title)}" data-ui="imp.sheet.title"></label>
+      <button class="btn" data-act="sheet-read" style="align-self:flex-end">表を読む</button></div>`;
+  if (r) {
+    const shown = r.rows.slice(0, 40).map((x) => `<tr><td>${esc(x.date)}</td><td>${esc(x.item.time || '')}</td><td>${esc(x.item.title)}</td><td>${esc(x.item.note || '')}</td><td>${x.item.src ? esc(`${ops.SRC_LABEL[x.item.src.kind]}・${x.item.src.ref}`) : '<span style="color:var(--danger)">出典なし</span>'}</td></tr>`).join('');
+    const noSrc = r.rows.filter((x) => x.item.time && !x.item.src).length;
+    h += `<div class="msg ${r.problems.length ? 'warn' : 'info'}">読めた行 ${r.rows.length}・読めなかった行 ${r.problems.length}（見出し：${esc(r.columns.used.join('・') || 'なし')}${r.columns.ignored.length ? `。使わなかった列：${esc(r.columns.ignored.join('・'))}` : ''}）
+      ${r.problems.length ? `<ul style="margin:4px 0 0;padding-left:20px">${r.problems.slice(0, 20).map((x) => `<li>${x.line} 行目：${esc(x.reason)}</li>`).join('')}</ul>` : ''}
+      ${noSrc ? `<div>時刻があって出典がない行が ${noSrc} 行あります。入れたあと「4. チェック」でエラーになります（出典を付けるか、自分たちで決めた予定なら行ごとに「予定・見積もりにする…」）。</div>` : ''}</div>
+      <table class="sheetprev"><tr><th>日付</th><th>時刻</th><th>内容</th><th>補足</th><th>出典</th></tr>${shown}</table>${r.rows.length > 40 ? `<p class="hint">ほか ${r.rows.length - 40} 行</p>` : ''}
+      <div class="row"><button class="btn primary" data-act="sheet-apply"${r.rows.length ? '' : ' disabled'}>${r.rows.length} 行を日程に入れる</button></div>`;
+  }
+  if (X.done) h += `<div class="msg ok">${esc(X.done)}</div>`;
+  return h + '</div>';
+}
+/** 前回のしおりから複製したときに変えたところ */
+function copyInfoBox() {
+  const c = S.copyInfo;
+  const list = (arr, f) => arr.slice(0, 30).map(f).join('');
+  return `<div class="msg info"><b>「${esc(c.from)}」を複製しました。</b> 日付を ${c.offset >= 0 ? '+' : ''}${c.offset} 日ずらし（${c.changes.length} か所）、前のお客様の予約・お客様からの情報 ${c.converted.length} 件を「AI（未確認）・前回のしおりの写し」にしました。${c.plannedRemoved ? `「予定・見積もり」の確認 ${c.plannedRemoved} 件は外しました（行ごとに確かめ直してください）。` : ''}
+    今回の予約確認メールを下の C に貼って読み取ると、同じ便・同じ時刻の写しの行を置き換えます。
+    <details><summary>日付を変えたところ（${c.changes.length}）</summary><ul>${list(c.changes, (x) => `<li>${esc(whereLabel(x.path))}：${esc(String(x.before).replace(/\*\*/g, '').slice(0, 50))} → ${esc(String(x.after).replace(/\*\*/g, '').slice(0, 50))}</li>`)}</ul></details>
+    ${c.oldRefs.length ? `<div style="color:var(--danger)">前のお客様の予約番号が残っている文が ${c.oldRefs.length} か所あります：${esc([...new Set(c.oldRefs.map((x) => x.ref))].join('、'))}。今回の番号に書き換えるか、消してください。</div><ul>${list(c.oldRefs, (x) => `<li><button class="btn small" data-act="jump" data-path="${esc(x.path.replace(/\.(title|note|head|body)$/, ''))}" data-msg="">${esc(whereLabel(x.path))}</button> ${esc(x.text.replace(/\*\*/g, '').slice(0, 60))}</li>`)}</ul>` : ''}
+    <button class="btn small" data-act="copyinfo-close">この案内を閉じる</button></div>`;
+}
+
+// ---- チェック
+const JA_WHAT = { 'a time': '時刻', 'a price': '金額', 'an exchange rate': '両替レート', 'a booking number': '予約番号' };
+function jaMessage(m) {
+  let x;
+  if ((x = /^has (a time|a price|an exchange rate|a booking number)(?: \((?:\w+: )?(.*?)\))? but no src/.exec(m))) return `${JA_WHAT[x[1]]}${x[2] ? `（${x[2]}）` : ''}があるのに、出典がありません。どこで確かめたかを入れてください。`;
+  if ((x = /^missing required (?:field|array|object) "(.+?)"/.exec(m))) return `必須の欄「${x[1]}」が空です。`;
+  if ((x = /^unverified value \(src\.kind "ai"\)/.exec(m))) return '未確認の値です（出典が AI）。確かめてから出典を付け替えてください。';
+  if (/^text mentions a time/.test(m)) return '文の中に時刻がありますが、出典がありません。';
+  if (/^text mentions a price/.test(m)) return '文の中に金額がありますが、出典がありません。';
+  if ((x = /^time "(.*)" is not HH:MM/.exec(m))) return `時刻「${x[1]}」が HH:MM の形ではありません。`;
+  if ((x = /^bad time "(.*)"/.exec(m))) return `時刻「${x[1]}」はありえない値です。`;
+  if ((x = /^bad date (.*?) /.exec(m))) return `日付 ${x[1]} の書き方が違います（YYYY-MM-DD）。`;
+  if (/^date is required/.test(m)) return '日付が空です。';
+  if ((x = /^booking number (\S+) is mentioned without a src/.exec(m))) return `予約番号 ${x[1]} が、出典なしで書かれています（ほかの場所では予約の出典つき）。`;
+  if ((x = /^booking number (\S+) appears in text/.exec(m))) return `予約番号 ${x[1]} が、予約の出典なしで文の中にあります。`;
+  if (/^src\.ref is empty/.test(m)) return '出典の確認先が空です。どこで確かめたかを入れてください。';
+  if (/^src\.checked is missing/.test(m)) return '確認日がありません。';
+  if ((x = /^unknown src kind/.exec(m))) return '出典の種類が選ばれていません。';
+  if ((x = /^(\S+) is outside the trip (.*)$/.exec(m))) return `${x[1]} は旅行の期間（${x[2]}）の外です。`;
+  if ((x = /^start (\S+) is after end (\S+)/.exec(m))) return `出発日 ${x[1]} が帰着日 ${x[2]} より後です。`;
+  if (/^coordinates are required/.test(m)) return '座標が空です（緯度, 経度）。';
+  if (/^coordinates out of range/.test(m)) return `座標が範囲の外です${/lng, lat/.test(m) ? '。経度と緯度が逆かもしれません（緯度, 経度の順）' : ''}。`;
+  if (/^coordinates/.test(m)) return '座標の書き方が違います（緯度, 経度）。';
+  if ((x = /^(label|title|timezone) is missing/.exec(m))) return `${{ label: 'ラベル', title: 'タイトル', timezone: 'タイムゾーン' }[x[1]]}が空です。`;
+  if ((x = /^duplicate day (\S+)/.exec(m))) return `${x[1]} の日が2つあります。`;
+  if (/^days is empty/.test(m)) return '日程がまだ1日もありません。';
+  if ((x = /^days are not in date order/.exec(m))) return '日が日付の順に並んでいません。';
+  if ((x = /^line refers to pin (\S+)/.exec(m))) return `地図の線が、存在しないピン ${x[1]} を指しています。`;
+  if ((x = /^duplicate pin number (\S+)/.exec(m))) return `ピンの番号 ${x[1]} が重なっています。`;
+  if ((x = /^href must start with/.exec(m))) return 'ボタンのリンクは https: / mailto: / tel: で始めてください。';
+  if ((x = /^rate must be a positive number/.exec(m))) return '両替レートは正の数で入れてください。';
+  return m;
+}
+function whereLabel(path) {
+  const t = ops.parsePath(path), out = [];
+  let cur = S.trip;
+  for (let i = 0; i < t.length; i++) {
+    const k = t[i], next = t[i + 1];
+    cur = cur?.[k];
+    if (k === 'agency') out.push('旅行会社'); else if (k === 'trip') out.push('旅行'); else if (k === 'memo') out.push('共通メモ');
+    else if (k === 'days' && typeof next === 'number') { out.push(`${next + 1}日目`); cur = cur?.[next]; i++; }
+    else if (k === 'sections' && typeof next === 'number') { cur = cur?.[next]; i++; out.push(`「${cur?.title || ops.SECTION_SPEC[cur?.kind]?.label || 'セクション'}」`); }
+    else if (['items', 'steps', 'cands', 'legs', 'pins', 'lines'].includes(k) && typeof next === 'number') {
+      cur = cur?.[next]; i++;
+      const name = typeof cur === 'string' ? cur : cur?.title || cur?.name || cur?.label || cur?.line || '';
+      out.push(`${next + 1}番目${name ? `「${plain(name).slice(0, 22)}」` : ''}`);
+    } else if (k === 'map') out.push('略図'); else if (k === 'routeLink') out.push('経路リンク');
+  }
+  return out.join(' › ') || path;
+}
+function paneCheck() {
+  const { errors, warnings } = S.issues;
+  const row = (x, cls) => `<button class="issue ${cls}" data-act="jump" data-path="${esc(x.path)}" data-msg="${esc(x.message)}" title="${esc(x.path + ': ' + x.message)}"><span><span class="where">${esc(whereLabel(x.path))}</span>${esc(jaMessage(x.message))}</span><span class="go">その欄へ →</span></button>`;
+  return `<h2>4. チェック</h2><p class="lead">入力のたびに自動で点検します。行を押すと、その欄に移ります。</p>
+  <div class="row" style="margin-bottom:14px"><label class="f t-bool" style="padding:0"><input type="checkbox" data-ui="strict" data-revalidate="1"${S.strict ? ' checked' : ''}><span>「未確認（AI）」の値もエラーにする（お客様に渡す前の最終確認用）</span></label></div>
+  ${!errors.length && !warnings.length ? '<div class="msg ok">エラーも注意もありません。</div>' : ''}
+  ${errors.length ? `<h3>エラー（${errors.length} 件）— 直してから渡してください</h3>${errors.map((e) => row(e, 'e')).join('')}` : ''}
+  ${warnings.length ? `<h3>注意（${warnings.length} 件）</h3>${warnings.map((w) => row(w, 'w')).join('')}` : ''}
+  ${plannedList()}`;
+}
+/** 「予定・見積もり」として出典なしで通している行。渡す前に見直せるように並べる。 */
+function plannedList() {
+  const list = ops.listPlanned(S.trip);
+  if (!list.length) return '';
+  return `<h3>予定・見積もりとして扱っている行（${list.length} 件）— 出典なしで通しています</h3>${list.map((x) => `<button class="issue w" data-act="jump" data-path="${esc(x.path)}" data-msg=""><span><span class="where">${esc(whereLabel(x.path))}</span>理由：${esc(x.note || '（理由なし）')}${x.checked ? `（${esc(x.checked)} 確認）` : ''}</span><span class="go">その行へ →</span></button>`).join('')}`;
+}
+
+function paneAdvise() {
+  const A = S.adv;
+  const days = S.trip.days || [];
+  let h = `<h2>5. AIメモ（注意と代わりの案）</h2><p class="lead">手配の内容をもとに、AI が「この日のメモ」を提案します。メモに出てくる時刻・料金・日付は手配データと照らし合わせ、確かめられない値があるメモには「要確認」を付けます。入れるかどうかは1件ずつ選びます。</p>
+  <fieldset class="box"><legend>旅行者について（任意）</legend><div class="grid">
+    <label class="f"><span>同行者（1行に1人）</span><textarea rows="2" placeholder="例：同行者A（80代・杖）" data-ui="adv.party">${esc(A.party)}</textarea></label>
+    <label class="f"><span>配慮すること（1行に1つ）</span><textarea rows="2" placeholder="例：エビ・カニのアレルギー" data-ui="adv.needs">${esc(A.needs)}</textarea></label></div></fieldset>`;
+  if (!S.config.aiEnabled) h += '<div class="msg info">このサーバーは AI を使わない設定で起動しています。メモは「3. 日程」で手で書けます。</div>';
+  else h += `<div class="consent"><label><input type="checkbox" data-ui="adv.consent" data-rerender="1"${A.consent ? ' checked' : ''}>しおりの内容（行き先・日程・予約番号・上の配慮事項を含む）がAnthropicのサーバーに送られます。送信に同意します。</label>
+    <small>この同意は保存されません。ページを開き直すと外れます。予約の取り込みの同意とは別です。</small></div>
+    <div class="row" style="margin-bottom:14px"><button class="btn send" data-act="advise-run"${A.consent && days.length && !A.busy ? '' : ' disabled'}>${A.busy ? 'AIが作成中…（1〜2分）' : 'AIメモを作る（外部に送信）'}</button>
+    <label class="f t-bool" style="padding:0"><input type="checkbox" data-ui="adv.reprompt"${A.reprompt ? ' checked' : ''}><span>「要確認」のメモを1回だけ書き直させる（AIをもう1回呼びます）</span></label></div>`;
+  if (A.error) h += `<div class="msg err">${esc(A.error)}</div>`;
+  if (A.done) h += `<div class="msg ok">${esc(A.done)}</div>`;
+  if (A.advice) {
+    let n = 0, picked = 0;
+    const body = A.advice.days.map((d, di) => {
+      if (!d.notes.length) return '';
+      return `<h3>${esc(d.date)}</h3>` + d.notes.map((note, ni) => {
+        const key = `${di}_${ni}`, on = !!A.picks[key];
+        n++; if (on) picked++;
+        return `<div class="prop${on ? '' : ' off'}"><input type="checkbox" data-pick="${key}" ${on ? 'checked' : ''} aria-label="採用する"><div class="body">
+          <div class="meta"><span class="tag">${esc(ADVICE_KIND[note.kind] || note.kind)}</span>${note.needsCheck ? '<span class="tag ng">要確認</span>' : '<span class="tag ok">値は手配データと一致</span>'}${note.rewritten ? '<span class="tag chk">書き直し済み</span>' : ''}</div>
+          <div class="ttl">${esc(note.title)}</div><div>${esc(note.body)}</div>
+          ${note.needsCheck ? `<div class="hint" style="color:var(--danger)">手配データで確かめられない値：${esc([...new Set((note.unsupported || []).map((u) => u.token))].join('、'))}</div>` : ''}
+          <div class="hint">根拠：${esc((note.basis || []).map((b) => b.label).join(' ／ '))}</div></div></div>`;
+      }).join('');
+    }).join('');
+    h += (n ? body : '<div class="msg info">メモの提案はありませんでした。</div>')
+      + ((A.advice.dropped || []).length ? `<div class="msg info">根拠がなく捨てたメモ：${A.advice.dropped.length} 件</div>` : '')
+      + `<div class="row"><button class="btn primary" data-act="advise-apply"${picked ? '' : ' disabled'}>採用した ${picked} 件を「この日のメモ」に入れる</button><span class="hint" style="margin:0">その日にすでに「この日のメモ」があれば置き換えます。「要確認」は最初は外してあります。</span></div>`;
+  }
+  return h;
+}
+
+function paneExport() {
+  const E = S.exp, ne = S.issues.errors.length;
+  return `<h2>6. 保存・書き出し</h2><p class="lead">お客様に渡すのは、通信なしで開ける1枚の HTML です。</p>
+  ${E.err ? `<div class="msg err">${esc(E.err)}</div>` : ''}${E.msg ? `<div class="msg ok">${esc(E.msg)}</div>` : ''}
+  <fieldset class="box"><legend>お客様に渡すしおり</legend>
+    ${ne ? `<div class="msg err">エラーが ${ne} 件残っています。<button class="btn small" data-act="pane" data-pane="check">チェックを見る</button></div>
+      <label class="f t-bool"><input type="checkbox" data-ui="exp.force" data-rerender="1"${E.force ? ' checked' : ''}><span>エラーが残っていることを承知で書き出す</span></label>` : '<div class="msg ok">エラーはありません。</div>'}
+    <div class="row"><button class="btn primary" data-act="export-html"${ne && !E.force ? ' disabled' : ''}>しおり（HTML）をダウンロード</button></div>
+    ${E.lastHtml ? exportedBox() + distributeBox() : '<p class="hint">ダウンロードすると、ファイルの保存先と、お客様への渡し方がここに出ます。</p>'}</fieldset>
+  <fieldset class="box"><legend>この PC に保存（${esc(S.config.dataDirAbs || S.config.dataDir)}）</legend>
+    <div class="row"><label class="f" style="flex:0 0 260px"><span>保存する名前</span><input type="text" value="${esc(S.name)}" placeholder="例：2026-10-鈴木様-シンガポール" data-ui="name"></label><button class="btn primary" data-act="save-server" style="align-self:flex-end">保存</button></div>
+    <p class="hint">お客様の予約番号が入ります。保存先は Git に入らない設定です。共有フォルダやクラウドのフォルダには置かないでください。保存するたびに前の版を残します（1つのしおりにつき 20 版）。</p>
+    ${E.broken ? brokenBox() : ''}
+    <div class="row" style="margin:10px 0 4px"><label class="f" style="flex:1 1 260px"><span>一覧から探す（名前・旅行名・日付）</span><input type="search" value="${esc(E.q)}" placeholder="例：シンガポール、2026-10、鈴木" data-ui="exp.q" data-rerender="1"></label></div>
+    ${savedTable()}
+    ${E.copy ? copyForm() : ''}
+    ${E.hist ? histBox() : ''}</fieldset>
+  <fieldset class="box"><legend>バックアップ・ごみ箱</legend>
+    <div class="row"><button class="btn" data-act="backup-download">全部のしおりをバックアップ（1つのファイル）</button>
+      <label class="btn" style="display:inline-block">バックアップから戻す<input type="file" id="restoreFile" accept=".json,application/json" hidden></label>
+      <button class="btn" data-act="trash-open">ごみ箱を見る</button></div>
+    <p class="hint">バックアップのファイルには、すべてのお客様の旅程と予約番号が入ります。USB メモリなどに保存するときは、置き場所に気をつけてください。サーバーを起動するたびに、1日1つ自動のバックアップも保存先の「.backup」フォルダに作ります（14日分）。</p>
+    ${E.restore ? `<div class="msg ${E.restore.skipped.length ? 'warn' : 'ok'}">戻したしおり ${E.restore.restored.length} 件${E.restore.restored.some((x) => x.from !== x.to) ? `（同じ名前があったので別の名前にしたもの：${esc(E.restore.restored.filter((x) => x.from !== x.to).map((x) => `${x.from} → ${x.to}`).join('、'))}）` : ''}。${E.restore.skipped.length ? `戻せなかったもの ${E.restore.skipped.length} 件：${esc(E.restore.skipped.map((x) => `${x.name ?? '?'}（${x.reason}）`).join('、'))}` : ''}</div>` : ''}
+    ${E.trash ? `<table class="saved">${E.trash.map((t) => `<tr><td>${esc(t.name)}</td><td class="meta">消した日時 ${esc(localTime(t.deletedAt))}</td><td style="text-align:right"><button class="btn small" data-act="trash-restore" data-id="${esc(t.id)}">戻す</button></td></tr>`).join('') || '<tr><td style="color:var(--faint);font-weight:400">ごみ箱は空です。</td></tr>'}</table><p class="hint">ごみ箱を空にするときは、保存先の「.trash」フォルダの中のファイルを消します（元に戻せません）。</p>` : ''}</fieldset>
+  <fieldset class="box"><legend>作業データ（JSON）</legend><div class="row">
+    <button class="btn" data-act="save-json">JSON をダウンロード</button>
+    <label class="btn" style="display:inline-block">JSON ファイルを開く<input type="file" id="openFile" accept=".json,application/json" hidden></label>
+    <button class="btn" data-act="new-trip">新しいしおりを始める</button></div>
+    <p class="hint">壊れた JSON（途中で切れた、コメントや余計なカンマがある）も、直せるところは直して開きます。直したところは、ここに出ます。</p></fieldset>`;
+}
+const localTime = (iso) => { const d = new Date(iso); return Number.isNaN(+d) ? '' : d.toLocaleString('ja-JP', { year: 'numeric', month: '2-digit', day: '2-digit', hour: '2-digit', minute: '2-digit' }); };
+const fmtRange = (t) => (t.start ? `${t.start.slice(5).replace('-', '/')}〜${(t.end || '').slice(5).replace('-', '/')}` : '');
+function savedTable() {
+  const E = S.exp, q = E.q.trim().toLowerCase();
+  const list = E.saved.filter((t) => !q || [t.name, t.title, t.start, t.end, t.agency].some((x) => String(x ?? '').toLowerCase().includes(q)));
+  if (!E.saved.length) return '<table class="saved"><tr><td style="color:var(--faint);font-weight:400">まだ保存はありません。</td></tr></table>';
+  return `<table class="saved">${list.map((t) => `<tr><td>${esc(t.name)}</td><td class="meta">${t.broken ? '<span style="color:var(--danger)">ファイルが壊れています</span>' : `${esc(t.title || '（旅行名なし）')}　${esc(fmtRange(t))}${t.days ? `・${t.days}日` : ''}`}<br>保存 ${esc(localTime(t.savedAt))}</td><td style="text-align:right;white-space:nowrap"><button class="btn small" data-act="load-server" data-name="${esc(t.name)}">開く</button> <button class="btn small" data-act="copy-open" data-name="${esc(t.name)}"${t.broken ? ' disabled' : ''} title="次のお客様のしおりを、これをもとに作る">複製</button> <button class="btn small" data-act="hist-open" data-name="${esc(t.name)}">前の版</button> <button class="btn small" data-act="del-server" data-name="${esc(t.name)}">ごみ箱へ</button></td></tr>`).join('') || `<tr><td style="color:var(--faint);font-weight:400">「${esc(E.q)}」に当てはまる保存はありません。</td></tr>`}</table>`;
+}
+function copyForm() {
+  const C = S.exp.copy;
+  return `<div class="bulk"><b style="font-size:13px">「${esc(C.from)}」を複製して、次のお客様のしおりを始める</b>
+    <p class="hint">日付は新しい出発日に合わせてずらします（文の中の「3/12（火）」なども）。前のお客様の予約・お客様から聞いた情報は「AI（未確認）・前回のしおりの写し」になり、今回の予約で確かめるまでチェックに残ります。元の保存は変わりません。</p>
+    <div class="row"><label class="f t-date"><span>新しい出発日</span><input type="date" value="${esc(C.newStart)}" data-ui="exp.copy.newStart"></label>
+      <label class="f" style="flex:0 0 260px"><span>新しい保存名</span><input type="text" value="${esc(C.newName)}" data-ui="exp.copy.newName"></label>
+      <button class="btn primary" data-act="copy-run" style="align-self:flex-end">複製して開く</button><button class="btn" data-act="copy-cancel" style="align-self:flex-end">やめる</button></div>
+    ${C.err ? `<div class="msg err">${esc(C.err)}</div>` : ''}</div>`;
+}
+function histBox() {
+  const H = S.exp.hist;
+  return `<div class="bulk"><b style="font-size:13px">「${esc(H.name)}」の前の版（新しい順）</b>
+    ${H.list.length ? `<table class="saved">${H.list.map((x) => `<tr><td>${esc(localTime(x.savedAt))} まで使っていた版</td><td style="text-align:right"><button class="btn small" data-act="hist-load" data-id="${esc(x.id)}">この版を開く</button></td></tr>`).join('')}</table><p class="hint">開いたあと「保存」すると、今の版も前の版として残ったうえで置き換わります。</p>` : '<p class="hint">前の版はまだありません（2回目の保存から残ります）。</p>'}
+    <button class="btn small" data-act="hist-close">閉じる</button></div>`;
+}
+function brokenBox() {
+  const B = S.exp.broken;
+  return `<div class="msg err">${esc(B.message)}${B.snippet ? `<pre style="white-space:pre-wrap;font-size:12px;background:#fff;padding:6px;border-radius:6px;margin:6px 0">${esc(B.snippet)}</pre>` : ''}
+    ${B.history?.length ? `<div>前の版があります：<button class="btn small" data-act="hist-open" data-name="${esc(B.name)}">前の版から選ぶ</button></div>` : '<div>前の版はありません。「バックアップから戻す」か、保存先の「.backup」フォルダの自動バックアップを使ってください。</div>'}</div>`;
+}
+/** しおりをお客様に渡す（外のサービスは使わない）。 */
+/** 書き出した直後の案内：ファイルがどこに保存されたか、次にすること、社内での置き場所（MANUAL.md 8章「書き出したファイルの置き場所」と同じ）。 */
+function exportedBox() {
+  const L = S.exp.lastHtml;
+  const keep = `${S.config.dataDirAbs || S.config.dataDir}\\送付済み`;
+  return `<div class="msg ok" id="exported" role="status"><b>しおりを書き出しました：${esc(L.filename)}</b>
+    <ul style="margin:6px 0 0;padding-left:20px">
+      <li><b>保存先</b>：このパソコンの「<b>ダウンロード</b>」フォルダです（ブラウザの設定で別の場所にしている場合は、ブラウザのダウンロードの一覧で確かめられます）。</li>
+      <li><b>次にすること</b>：お客様には、このファイルを<b>メールに添付</b>して送るか、自社のサイトに置いて <b>QR コード</b>で渡してください（下の「お客様への渡し方」）。</li>
+      <li><b>社内の保管</b>：しおりの中身は「保存」${L.savedAs ? `した「${esc(L.savedAs)}」` : ''}に残るので、HTML はいつでも書き出し直せます。送ったファイルも残すときは <b>${esc(keep)}</b> に移し、ダウンロードフォルダからは消してください。共有フォルダ・クラウドには置かないでください。</li>
+    </ul>
+    ${L.savedAs ? '' : '<div style="color:var(--danger);margin-top:4px">このしおりはまだ保存していません（または保存のあとに変更があります）。上の「この PC に保存」で保存してください。</div>'}</div>`;
+}
+function distributeBox() {
+  const E = S.exp, L = E.lastHtml;
+  const kb = Math.max(1, Math.round(L.bytes / 1024));
+  const msg = `${plain(S.trip.trip?.title || '旅のしおり').replace(/\n/g, ' ')}をお送りします。\n添付のファイル（${L.filename}）をスマートフォンに保存して開いてください。一度開けば、電波のない所でも見られます。\n旅行の条件は、旅行条件書・確定書面をご確認ください。`;
+  let qrSvg = '';
+  if (E.qrText.trim()) { try { qrSvg = qr.qrSvg(E.qrText.trim(), { scale: 5 }); E.qrErr = ''; } catch (e) { E.qrErr = e.message; } }
+  return `<div class="bulk"><b style="font-size:13px">お客様への渡し方</b>
+    <p class="hint">書き出したファイル：<b>${esc(L.filename)}</b>（${kb} KB）。通信なしで開ける1枚の HTML です。</p>
+    <ol style="margin:4px 0 8px;padding-left:20px;font-size:13px">
+      <li><b>メールに添付</b>：このファイルを、いつものメールソフトで添付して送ります（${kb} KB なので、ふつうのメールで送れる大きさです）。</li>
+      <li><b>LINE などで送る</b>：「ファイル」として送ります（写真として送ると開けません）。</li>
+      <li><b>自社のサイトに置く</b>：置いたアドレスを下に入れると、紙の案内に印刷する QR コードを作れます。アドレスは推測されにくい名前にして、旅行が終わったら消してください。</li>
+    </ol>
+    <label class="f"><span>メールの文の例（コピーして使えます。送るのは担当者のメールソフトから）</span><textarea rows="4" readonly>${esc(msg)}</textarea></label>
+    <div class="row" style="margin-top:8px"><label class="f" style="flex:1 1 320px"><span>QR コードにするアドレス（自社サイトのしおりの URL、または tel:03-…）</span><input type="text" value="${esc(E.qrText)}" placeholder="https://www.example.co.jp/shiori/xxxx.html" data-ui="exp.qrText" data-rerender="1"></label></div>
+    ${E.qrErr ? `<div class="msg err">${esc(E.qrErr)}</div>` : ''}
+    ${qrSvg ? `<div class="qrbox">${qrSvg}<div><p class="hint">QR コードはこの PC の中で作りました（外のサービスは使っていません）。印刷する前に、スマートフォンで読み取って、正しいアドレスが開くか確かめてください。</p><button class="btn small" data-act="qr-download">QR コードを保存（SVG）</button></div></div>` : ''}</div>`;
+}
+
+const PANE_FN = { basics: paneBasics, import: paneImport, days: paneDays, check: paneCheck, advise: paneAdvise, export: paneExport };
+
+// ================================================================ 描く
+function renderHeader() {
+  const { errors, warnings } = S.issues;
+  $('steps').innerHTML = PANES.map(([k, l], i) => `<button data-act="pane" data-pane="${k}" aria-current="${S.pane === k}"><i>${i + 1}</i>${l}${k === 'check' && errors.length ? `<span class="cnt">${errors.length}</span>` : k === 'check' && warnings.length ? `<span class="cnt w">${warnings.length}</span>` : ''}</button>`).join('');
+  const b = $('hCheck');
+  b.className = 'checkbadge ' + (errors.length ? 'err' : warnings.length ? 'warn' : 'ok');
+  b.textContent = S.checked ? `チェック：エラー ${errors.length}・注意 ${warnings.length}` : 'チェック中…';
+  const t = plain(S.trip.trip?.title || '').replace(/\n/g, ' ');
+  $('hName').textContent = (t || '（旅行名なし）') + (S.name ? `　─　保存名：${S.name}` : '') + (S.dirty ? '　●未保存' : '') + (S.dirty && S.draftSavedAt ? '（下書きは自動保存済み）' : '');
+  const net = $('hNet');
+  const sending = S.imp.busy || S.adv.busy, agreed = (S.imp.mode === 'ai' && S.imp.consent) || S.adv.consent;
+  net.className = 'pill ' + (sending || agreed ? 'send' : 'local');
+  net.textContent = sending ? '外部送信：AI に送信中' : agreed ? '外部送信：同意済み（ボタンを押すと送信）' : '外部送信：なし（ローカルのみ）';
+}
+function draftBanner() {
+  const d = S.draft;
+  if (!d) return '';
+  const when = String(d.savedAt || '').slice(0, 16).replace('T', ' ');
+  const title = plain(d.trip?.trip?.title || '').replace(/\n/g, ' ') || '（旅行名なし）';
+  return `<div class="msg info draftbar">前回の自動保存の下書きがあります：${esc(title)}${d.name ? `（保存名 ${esc(d.name)}）` : ''}・${esc(localTime(d.savedAt) || when)}
+    <button class="btn small primary" data-act="draft-restore">下書きを開く</button><button class="btn small" data-act="draft-discard">捨てる</button>
+    <span class="hint" style="margin:0">開かずに編集を始めると、下書きは置き換わります。</span></div>`;
+}
+function renderPane({ keepScroll = true } = {}) {
+  const top = editor.scrollTop;
+  SRC_BOOK = assist.collectSources(S.trip);
+  editor.innerHTML = draftBanner() + PANE_FN[S.pane]();
+  if (keepScroll) editor.scrollTop = top;
+  renderHeader();
+  markIssues();
+}
+function findEl(path) {
+  const t = ops.parsePath(path);
+  while (t.length) {
+    const p = ops.joinPath(t);
+    const el = editor.querySelector(`[data-path="${p}"]`) || editor.querySelector(`[data-anchor="${p}"]`);
+    if (el) return el;
+    t.pop();
+  }
+  return null;
+}
+function markIssues() {
+  for (const el of editor.querySelectorAll('.has-err,.has-warn')) el.classList.remove('has-err', 'has-warn');
+  if (!['basics', 'days'].includes(S.pane)) { for (const el of editor.querySelectorAll('.inl')) el.remove(); return; }
+  const mark = (list, cls) => list.forEach((x) => { const el = findEl(x.path); const box = el?.closest('.item,.srcrow,label.f,details.sec,.box') || el; if (box && !box.classList.contains('has-err')) box.classList.add(cls); });
+  mark(S.issues.errors, 'has-err');
+  mark(S.issues.warnings, 'has-warn');
+  inlineIssues();
+}
+/** 点検の結果を、その項目（なければ欄・セクション・枠）のすぐ横に文で出す。押すとその欄へ移る。 */
+function inlineIssues() {
+  const want = new Map();   // host 要素 → [issue]
+  for (const list of ops.groupIssues(S.issues).values()) for (const x of list) {
+    if (x.path === '$') continue;
+    const el = findEl(x.path);
+    if (!el) continue;
+    const host = el.closest('.item') || el.closest('.srcrow') || el.closest('label.f') || el.closest('details.sec') || el.closest('.box');
+    if (!host) continue;
+    if (!want.has(host)) want.set(host, []);
+    want.get(host).push(x);
+  }
+  const html = (list) => list.slice(0, 6).map((x) => `<button class="inlmsg ${x.level}" data-act="jump" data-path="${esc(x.path)}" data-msg="${esc(x.message)}" title="${esc(x.path + ': ' + x.message)}"><b>${x.level === 'e' ? 'エラー' : '注意'}</b><span>${esc(jaMessage(x.message))}</span><span class="go">直す →</span></button>`).join('')
+    + (list.length > 6 ? `<span class="hint">ほか ${list.length - 6} 件は「チェック」に出ています。</span>` : '');
+  // 打っている途中に上の行が動かないよう、中身が変わった所だけ入れ替える
+  for (const old of editor.querySelectorAll('.inl')) {
+    const list = want.get(old.__host);
+    if (list && old.__sig === html(list)) want.delete(old.__host); else old.remove();
+  }
+  for (const [host, list] of want) {
+    const div = document.createElement('div');
+    div.className = 'inl'; div.setAttribute('role', 'note');
+    div.__sig = html(list); div.innerHTML = div.__sig; div.__host = host;
+    if (host.matches('.item')) (host.querySelector(':scope > .itemhead') || host.firstChild).after(div);
+    else if (host.matches('details.sec')) host.querySelector(':scope > .secbody')?.prepend(div);
+    else if (host.matches('.box')) { const lg = host.querySelector(':scope > legend, :scope > .row'); if (lg) lg.after(div); else host.prepend(div); }
+    else host.after(div);
+  }
+}
+function jumpTo(path, msg = '') {
+  const t = ops.parsePath(path);
+  if (t[0] === 'days' && typeof t[1] === 'number') { S.pane = 'days'; S.day = t[1]; }
+  else if (t[0] === 'memo') { S.pane = 'days'; S.day = 'memo'; }
+  else if (t[0] === 'days') S.pane = 'days';
+  else S.pane = 'basics';
+  renderPane({ keepScroll: false });
+  let el = /no src/.test(msg) ? (editor.querySelector(`[data-path="${path}.src.kind"]`) || editor.querySelector(`[data-path="${path}.kind"]`)) : null;
+  el = el || findEl(path);
+  if (!el) return;
+  for (let d = el.closest('details'); d; d = d.parentElement?.closest('details')) d.open = true;
+  const box = el.closest('.item,.srcrow,label.f') || el;
+  box.scrollIntoView({ block: 'center' });
+  box.classList.remove('flash'); void box.offsetWidth; box.classList.add('flash');
+  const input = el.matches('input,select,textarea') ? el : el.querySelector('input,select,textarea');
+  if (input) input.focus({ preventScroll: true });
+}
+
+// ================================================================ プレビューと点検
+let pvTimer = 0, valSeq = 0;
+let draftTimer = 0;
+function changed({ dirty = true } = {}) {
+  if (dirty) { S.dirty = true; scheduleDraft(); }
+  renderHeader();
+  clearTimeout(pvTimer);
+  pvTimer = setTimeout(() => { updatePreview(); runValidate(); }, 220);
+}
+/** 自動保存：変更から 1.5 秒たったら、この PC の保存先フォルダの下書き（1つだけ）に書く。ブラウザには置かない。 */
+function scheduleDraft() {
+  if (!S.config.autosave) return;
+  clearTimeout(draftTimer);
+  draftTimer = setTimeout(async () => {
+    try { const r = await api('PUT', '/api/draft', { trip: S.trip, name: S.name }); S.draftSavedAt = r.savedAt; if (S.draft) { S.draft = null; renderPane(); } else renderHeader(); } catch { /* 書けなくても編集は続けられる */ }
+  }, 1500);
+}
+/** プレビュー用：描けない未入力（日付のない日、座標のないピン）を省いた写しを作る。書き出しには使わない。 */
+function previewSafe(trip) {
+  const t = JSON.parse(JSON.stringify(trip));
+  t.trip = t.trip || {}; t.trip.title = t.trip.title ?? '';
+  t.days = (t.days || []).filter((d) => ops.isISODate(d?.date));
+  for (const d of t.days) if (d.map) {
+    d.map.pins = (d.map.pins || []).filter((p) => Array.isArray(p?.at) && p.at.length === 2 && p.at.every(Number.isFinite));
+    const have = new Set(d.map.pins.map((p) => String(p.n)));
+    d.map.lines = (d.map.lines || []).filter((l) => have.has(String(l.from)) && have.has(String(l.to)));
+  }
+  return t;
+}
+async function renderHtml(trip) {
+  if (renderFn) return renderFn(trip);
+  return (await api('POST', '/api/render', { trip })).html;
+}
+async function updatePreview() {
+  const note = $('pvNote');
+  let html, partial = false;
+  try { html = await renderHtml(S.trip); }
+  catch { partial = true; try { html = await renderHtml(previewSafe(S.trip)); } catch (e) { note.hidden = false; note.textContent = 'プレビューを描けません：' + e.message; return; } }
+  note.hidden = !partial;
+  if (partial) note.textContent = '未入力の欄（日付や座標）があるため、その部分を省いて表示しています。';
+  const idx = S.day === 'memo' ? (S.trip.days || []).filter((d) => !partial || ops.isISODate(d?.date)).length : S.day;
+  // 編集中の日のタブを開いておく（プレビューだけ。書き出す HTML には入れない）
+  html = html.replace('</body>', `<script>(function(){var t=document.querySelectorAll('.tab')[${Number(idx) || 0}];if(t&&${Number(idx) || 0}>0)t.click();window.scrollTo(0,0);})();<\/script></body>`);
+  $('preview').srcdoc = html;
+}
+async function runValidate() {
+  const seq = ++valSeq;
+  try {
+    const r = await api('POST', '/api/validate', { trip: S.trip, strict: S.strict });
+    if (seq !== valSeq) return;
+    S.issues = r; S.checked = true;
+  } catch (e) { if (seq !== valSeq) return; S.issues = { errors: [{ path: '$', message: '点検できません：' + e.message }], warnings: [] }; S.checked = true; }
+  if (S.pane === 'check' || S.pane === 'export') renderPane(); else { renderHeader(); markIssues(); }
+}
+function setTrip(trip, name = '') {
+  S.trip = trip; S.name = name; S.day = 0; S.dirty = false; S.checked = false; S.closed.clear(); S.ask = null;
+  S.imp.proposals = []; S.imp.report = null; S.imp.done = ''; S.adv.advice = null; S.adv.picks = {}; S.adv.done = '';
+  S.imp.localInfo = null; S.imp.sheet.result = null; S.imp.sheet.done = ''; S.bulk = null; S.copyInfo = null; S.exp.lastHtml = null;
+  renderPane({ keepScroll: false });
+  changed({ dirty: false });
+}
+
+// ================================================================ 入力
+function uiSet(path, value) {
+  const t = ops.parsePath(path); const last = t.pop();
+  let cur = S; for (const k of t) cur = cur[k];
+  cur[last] = value;
+}
+editor.addEventListener('input', (ev) => {
+  const el = ev.target;
+  if (el.dataset.pick !== undefined) { S.adv.picks[el.dataset.pick] = el.checked; renderPane(); return; }
+  if (el.dataset.ui) {
+    if (el.type === 'radio' && !el.checked) return;
+    uiSet(el.dataset.ui, el.type === 'checkbox' ? el.checked : el.dataset.num ? Number(el.value) : el.value);
+    if (el.dataset.ui === 'imp.mode' && el.value === 'local') S.imp.consent = false; // ローカルに戻したら同意も外す
+    if (el.dataset.revalidate) return void runValidate();
+    if (el.dataset.rerender && (el.type === 'text' || el.type === 'search')) {
+      // 打っている途中で描き直すときは、カーソルを同じ欄の同じ位置に戻す
+      const key = el.dataset.ui, pos = el.selectionStart;
+      renderPane();
+      const again = editor.querySelector(`[data-ui="${key}"]`);
+      if (again) { again.focus({ preventScroll: true }); try { again.setSelectionRange(pos, pos); } catch { /* search 欄など */ } }
+      return;
+    }
+    if (el.dataset.rerender) renderPane(); else if (el.dataset.relight === 'ask') relightAsk(); else if (el.dataset.relight) { relightImport(); renderHeader(); } else renderHeader();
+    return;
+  }
+  if (el.dataset.srcpick !== undefined) {
+    const b = SRC_BOOK[Number(el.value)];
+    if (b) { ops.setSource(S.trip, el.dataset.srcpick, b); renderPane(); changed(); editor.querySelector(`[data-path="${el.dataset.srcpick}.ref"]`)?.focus(); }
+    return;
+  }
+  if (el.dataset.variant) { ops.setAt(S.trip, el.dataset.variant, el.value); renderPane(); changed(); return; }
+  if (el.dataset.src) { ops.setSrcKind(S.trip, el.dataset.src, el.value, S.config.today); renderPane(); changed(); const again = editor.querySelector(`[data-path="${el.dataset.src}.${el.value ? 'ref' : 'kind'}"]`); if (again) again.focus(); return; }
+  if (!el.dataset.path) return;
+  if (el.dataset.path === 'memo.title' && !S.trip.memo) S.trip.memo = { title: '', sections: [] };
+  const ok = ops.setField(S.trip, el.dataset.path, el.dataset.type, el.type === 'checkbox' ? el.checked : el.value);
+  el.classList.toggle('bad', !ok);
+  if (ok) changed();
+});
+// 「予定・見積もりとして確定する」は、理由と確認のチェックがそろうまで押せない（打つたびに描き直さない）
+function relightAsk() {
+  const b = editor.querySelector('[data-act="planned-ok"]');
+  if (b && S.ask) b.disabled = !(S.ask.sure && S.ask.note.trim().length >= ops.PLANNED_MIN_NOTE);
+}
+// 取り込みの「AIで読み取る」ボタンは、文書が空のあいだ押せない。打つたびに全体を描き直さず、ボタンだけ更新する。
+function relightImport() {
+  const b = editor.querySelector('[data-act="import-run"]');
+  if (b) b.disabled = !(S.imp.consent && S.imp.docs.some((d) => d.text.trim()) && !S.imp.busy);
+  const l = editor.querySelector('[data-act="import-local"]');
+  if (l) l.disabled = !S.imp.docs.some((d) => d.text.trim());
+}
+editor.addEventListener('toggle', (ev) => {
+  const d = ev.target; const a = d.dataset?.anchor; if (!a) return;
+  if (d.classList.contains('sec')) { if (d.open) S.closed.delete(a); else S.closed.add(a); }
+  else if (d.classList.contains('sub')) { if (d.open) S.closed.add(a + '!open'); else S.closed.delete(a + '!open'); }
+}, true);
+editor.addEventListener('change', async (ev) => {
+  if (ev.target.id === 'restoreFile') {
+    const file = ev.target.files[0]; if (!file) return;
+    const E = S.exp; E.err = ''; E.msg = ''; E.restore = null;
+    try {
+      const p = recover.parseTripText(await file.text());
+      if (!p.ok) throw new Error(`JSON として読めません（${p.error.line ?? '?'} 行目）`);
+      E.restore = await api('POST', '/api/restore', { bundle: p.value });
+      await refreshSaved();
+    } catch (e) { E.err = 'バックアップから戻せません：' + e.message; }
+    return renderPane();
+  }
+  if (ev.target.id !== 'openFile') return;
+  const file = ev.target.files[0]; if (!file) return;
+  const r = recover.readTripText(await file.text());
+  if (!r.ok) {
+    S.exp.msg = '';
+    S.exp.err = `「${file.name}」を開けません：${r.error.line ? `${r.error.line} 行目 ${r.error.col} 文字目のあたりで、JSON として読めなくなっています。` : ''}${/^[぀-ヿ一-鿿]/.test(r.error.message) ? r.error.message : ''}${r.error.snippet ? `\n${r.error.snippet}` : ''}`;
+    return renderPane();
+  }
+  S.exp.err = '';
+  S.exp.msg = `「${file.name}」を開きました。${r.repairs.length ? `直したところ：${r.repairs.join(' ')} 中身を確かめてから保存してください。` : ''}`;
+  setTrip(r.trip, '');
+  if (r.repairs.length) { S.dirty = true; renderHeader(); }
+});
+
+function download(filename, text, type) {
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(new Blob([text], { type }));
+  a.download = filename;
+  document.body.appendChild(a); a.click(); a.remove();
+  setTimeout(() => URL.revokeObjectURL(a.href), 4000);
+  S.lastDownload = { filename, bytes: text.length };
+}
+const fileBase = () => (S.name || plain(S.trip.trip?.title || '').replace(/\s+/g, '') || 'shiori').replace(/[\\/:*?"<>|]/g, '_').slice(0, 40);
+async function refreshSaved() { try { S.exp.saved = (await api('GET', '/api/trips')).trips; } catch (e) { S.exp.err = '保存の一覧を読めません：' + e.message; } }
+
+const ACT = {
+  pane(el) { S.pane = el.dataset.pane; if (S.pane === 'export') refreshSaved().then(() => S.pane === 'export' && renderPane()); renderPane({ keepScroll: false }); },
+  day(el) { S.day = el.dataset.day === 'memo' ? 'memo' : Number(el.dataset.day); renderPane({ keepScroll: false }); updatePreview(); },
+  'day-add'() { S.day = ops.addDay(S.trip); renderPane({ keepScroll: false }); changed(); },
+  'day-rm'() { if (!confirm(`${S.day + 1}日目を、セクションごと消します。よろしいですか？`)) return; ops.removeAt(S.trip, `days[${S.day}]`); S.day = Math.max(0, S.day - 1); renderPane(); changed(); },
+  'day-mv'(el) { S.day = ops.moveAt(S.trip, `days[${S.day}]`, Number(el.dataset.delta)); renderPane(); changed(); },
+  'days-from-range'() {
+    const n = ops.daysFromRange(S.trip);
+    if (!n && !(S.trip.days || []).length) { alert('先に、出発日と帰着日を入れてください。'); return; }
+    S.pane = 'days'; S.day = 0; renderPane({ keepScroll: false }); changed();
+  },
+  'footer-std'() { const cur = S.trip.agency?.footer || ''; if (!cur.includes(STD_FOOTER)) ops.setAt(S.trip, 'agency.footer', (cur ? cur + ' ' : '') + STD_FOOTER); renderPane(); changed(); },
+  'sec-add'(el) { const c = el.dataset.container; const i = ops.addSection(S.trip, c, $('newKind').value); renderPane(); changed(); focusIn(`${c}.sections[${i}]`); },
+  'item-add'(el) {
+    const kind = el.dataset.kind, list = el.dataset.list;
+    const item = ops.smartItem(S.trip, list, kind || undefined, el.dataset.variant);   // 番号の続き・同じ色など（planned は付けない）
+    const i = ops.addItem(S.trip, list, item); renderPane(); changed(); focusIn(`${list}[${i}]`);
+  },
+  rm(el) {
+    const p = el.dataset.path;
+    if (/sections\[\d+\]$/.test(p) || p === 'memo') { if (!confirm('このセクションを、中の項目ごと消します。よろしいですか？')) return; }
+    ops.removeAt(S.trip, p); renderPane(); changed();
+  },
+  mv(el) { const p = el.dataset.path; const j = ops.moveAt(S.trip, p, Number(el.dataset.delta)); renderPane(); changed(); const t = ops.parsePath(p); t[t.length - 1] = j; const m = editor.querySelector(`[data-act="mv"][data-path="${ops.joinPath(t)}"][data-delta="${el.dataset.delta}"]`); if (m) m.focus(); },
+  jump(el) { jumpTo(el.dataset.path, el.dataset.msg); },
+  dup(el) {
+    const p = el.dataset.path, j = ops.duplicateAt(S.trip, p);
+    if (j < 0) return;
+    const t = ops.parsePath(p); t[t.length - 1] = j;
+    renderPane(); changed(); focusIn(ops.joinPath(t));
+  },
+  'day-dup'() { const j = ops.duplicateAt(S.trip, `days[${S.day}]`); if (j >= 0) { S.day = j; renderPane({ keepScroll: false }); changed(); } },
+  'connect-pins'() { const n = ops.connectPins(S.trip, `days[${S.day}]`); renderPane(); if (n) changed(); },
+
+  // ---- 予定・見積もり（planned）。自動では付けない：行ごとに理由と確認のチェックが要る
+  'planned-ask'(el) { S.ask = { path: el.dataset.path, note: '', sure: false, err: '' }; renderPane(); editor.querySelector('[data-ui="ask.note"]')?.focus(); },
+  'planned-cancel'() { S.ask = null; renderPane(); },
+  'planned-ok'() {
+    const A = S.ask;
+    if (!A) return;
+    if (!A.sure) { A.err = '「外で決まっている値ではない」ことを確かめて、チェックを入れてください。'; return renderPane(); }
+    const r = ops.setPlanned(S.trip, A.path, A.note, S.config.today);
+    if (!r.ok) { A.err = r.reason === 'note' ? `理由を ${ops.PLANNED_MIN_NOTE} 字以上で書いてください。` : 'この行には使えません。'; return renderPane(); }
+    const p = A.path; S.ask = null; renderPane(); changed(); focusIn(p);
+  },
+  'planned-off'(el) { ops.clearPlanned(S.trip, el.dataset.path); renderPane(); changed(); },
+
+  // ---- 自動保存の下書き
+  'draft-restore'() { const d = S.draft; if (!d) return; S.draft = null; setTrip(d.trip, d.name || ''); S.dirty = true; renderHeader(); },
+  async 'draft-discard'() { S.draft = null; try { await api('DELETE', '/api/draft'); } catch { /* なくてもよい */ } renderPane(); },
+
+  // ---- 取り込み
+  'doc-add'() { S.imp.docs.push({ id: `文書${S.imp.docs.length + 1}`, text: '' }); renderPane(); },
+  'doc-rm'(el) { S.imp.docs.splice(Number(el.dataset.i), 1); S.imp.manual.doc = 0; renderPane(); },
+  'prop-rm'(el) { S.imp.proposals.splice(Number(el.dataset.i), 1); renderPane(); },
+  'manual-add'() {
+    const I = S.imp, M = I.manual, doc = I.docs[M.doc] || I.docs[0];
+    I.error = ''; I.done = '';
+    if (!ops.isISODate(M.date)) I.error = '日付を入れてください。';
+    else if (!M.title.trim()) I.error = '内容を入れてください。';
+    if (I.error) return renderPane();
+    const note = [M.ref.trim() ? `予約番号 ${M.ref.trim()}` : '', M.note.trim()].filter(Boolean).join(' / ');
+    const src = { kind: 'booking', ref: doc.id, checked: S.config.today };
+    const item = M.kind === 'timeline' ? { time: M.time.trim(), title: M.title.trim(), note, src } : { tag: M.tag.trim(), title: M.title.trim(), note, src };
+    for (const k of Object.keys(item)) if (item[k] === '') delete item[k];
+    // 入れた値が原文のどの行にあるかを、この PC の中で探す
+    const values = [M.kind === 'timeline' ? M.time.trim() : '', M.ref.trim(), ...(M.kind === 'flights' ? [...M.title.matchAll(/\d{1,2}:\d{2}/g)].map((m) => m[0]) : [])].filter(Boolean);
+    const quotes = [], missing = [];
+    for (const v of values) {
+      const hits = ops.findLines(v, [doc], 1);
+      if (hits.length) { if (!quotes.some((q) => q.quote === hits[0].line)) quotes.push({ doc: doc.id, value: v, quote: hits[0].line, inSource: true }); } else if (doc.text.trim()) missing.push(v);
+    }
+    I.proposals.push({ id: 'm' + Date.now(), date: M.date, kind: M.kind, sectionTitle: M.kind === 'flights' ? 'フライト（手配済み）' : '手配済みの予定', item, quotes, missing, manual: true, accept: true });
+    Object.assign(M, { time: '', tag: '', title: '', note: '' });
+    renderPane();
+  },
+  async 'import-run'() {
+    const I = S.imp;
+    if (I.mode !== 'ai' || !I.consent || I.busy) return;             // 同意なしでは送らない（サーバー側でも断る）
+    I.busy = true; I.error = ''; I.done = ''; I.report = null; renderPane();
+    try {
+      const docs = I.docs.filter((d) => d.text.trim()).map((d) => ({ id: d.id, text: d.text }));
+      const r = await api('POST', '/api/import', { mode: 'ai', consent: true, docs, checked: S.config.today, keepUnverified: I.keep });
+      I.report = r.fragment.report || null;
+      const props = ops.proposalsFromFragment(r.fragment).map((p) => ({ ...p, accept: p.item.src?.kind === 'booking' }));
+      I.proposals = [...I.proposals.filter((p) => p.manual), ...props];
+      if (!props.length) I.error = 'しおりに入れられる項目は見つかりませんでした。';
+    } catch (e) { I.error = e.message; }
+    I.busy = false; renderPane();
+  },
+  'prop-apply'() {
+    const I = S.imp, take = I.proposals.filter((p) => p.accept);
+    const useCopy = I.replaceCopied && tpl.countCopied(S.trip) > 0;
+    const r = useCopy ? tpl.mergeIntoCopy(S.trip, take, ops.mergeProposals) : { ...ops.mergeProposals(S.trip, take), replaced: [] };
+    I.proposals = I.proposals.filter((p) => !p.accept);
+    I.done = `${r.added} 件を日程に入れました。${r.replaced.length ? `うち ${r.replaced.length} 件は「前回のしおりの写し」の行を置き換えました。` : ''}${r.newDays.length ? `新しい日：${r.newDays.join('、')}。` : ''}${r.outside.length ? `旅行の期間の外の日付があります（${r.outside.join('、')}）。「1. 基本」の出発日・帰着日を確かめてください。` : ''}`;
+    renderPane(); changed();
+  },
+  async 'import-local'() {
+    const I = S.imp;
+    I.error = ''; I.done = ''; I.report = null; I.localInfo = null;
+    try {
+      const docs = I.docs.filter((d) => d.text.trim()).map((d) => ({ id: d.id, text: d.text }));
+      const r = await api('POST', '/api/import', { mode: 'local', read: true, docs, checked: S.config.today });
+      const props = ops.proposalsFromFragment(r.fragment).map((p) => ({ ...p, accept: p.item.src?.kind === 'booking' }));
+      I.proposals = [...I.proposals.filter((p) => p.manual), ...props];
+      I.localInfo = { ...(r.fragment.report?.local || { docs: [] }), dropped: r.fragment.report?.ungrounded || [] };
+      if (!props.length) I.error = '決まった書き方の行が見つかりませんでした。「読めなかった項目を手で入れる」から入れてください。';
+    } catch (e) { I.error = e.message; }
+    renderPane();
+  },
+  'sheet-read'() {
+    const X = S.imp.sheet;
+    X.done = '';
+    X.result = sheet.parseSheet(X.text, { start: S.trip.trip?.start });
+    renderPane();
+  },
+  'sheet-apply'() {
+    const X = S.imp.sheet, r = X.result;
+    if (!r?.rows.length) return;
+    const res = sheet.applySheet(S.trip, r.rows, { title: X.title.trim() || '予定' });
+    X.done = `${res.added} 行を日程に入れました。${res.setRange ? `出発日・帰着日を表から入れました（${S.trip.trip.start}〜${S.trip.trip.end}）。` : ''}${res.newDays.length ? `新しい日：${res.newDays.join('、')}。` : ''}${res.outside.length ? `旅行の期間の外の日付があります（${res.outside.join('、')}）。` : ''}`;
+    X.result = null; X.text = '';
+    renderPane(); changed();
+  },
+  scroll(el) { document.getElementById(el.dataset.to)?.scrollIntoView({ block: 'start' }); },
+  'copyinfo-close'() { S.copyInfo = null; renderPane(); },
+
+  // ---- まとめて貼り付け
+  'bulk-open'(el) { S.bulk = { list: el.dataset.list, target: el.dataset.target, text: '', problems: [], done: '' }; renderPane(); editor.querySelector('[data-ui="bulk.text"]')?.focus(); },
+  'bulk-close'() { S.bulk = null; renderPane(); },
+  'bulk-apply'() {
+    const B = S.bulk; if (!B) return;
+    const r = assist.parseBulk(B.target, B.text);
+    const n = ops.insertItems(S.trip, B.list, r.items);
+    B.problems = r.problems; B.done = n ? `${n} 件を入れました。` : ''; if (n && !r.problems.length) B.text = '';
+    renderPane(); if (n) changed();
+  },
+
+  // ---- 前回のしおりから複製
+  'copy-open'(el) { S.exp.copy = { from: el.dataset.name, newStart: '', newName: `${el.dataset.name.slice(0, 50)}-次`, err: '' }; renderPane(); editor.querySelector('[data-ui="exp.copy.newStart"]')?.focus(); },
+  'copy-cancel'() { S.exp.copy = null; renderPane(); },
+  async 'copy-run'() {
+    const C = S.exp.copy; if (!C) return;
+    if (!ops.isISODate(C.newStart)) { C.err = '新しい出発日を入れてください。'; return renderPane(); }
+    if (S.dirty && !confirm('保存していない変更があります。複製を開きますか？')) return;
+    try {
+      const r = await api('GET', '/api/trips/' + encodeURIComponent(C.from));
+      const c = tpl.prepareCopy(r.trip, { newStart: C.newStart, from: C.from, today: S.config.today });
+      S.exp.copy = null; S.exp.msg = '';
+      setTrip(c.trip, C.newName.trim());
+      S.copyInfo = { from: C.from, offset: c.offset ?? 0, changes: c.changes, converted: c.converted, plannedRemoved: c.plannedRemoved, oldRefs: c.oldRefs };
+      S.dirty = true; S.pane = 'import'; S.imp.replaceCopied = true;
+      renderPane({ keepScroll: false });
+    } catch (e) { C.err = e.message; renderPane(); }
+  },
+
+  // ---- 前の版・ごみ箱・バックアップ
+  async 'hist-open'(el) { try { const r = await api('GET', `/api/trips/${encodeURIComponent(el.dataset.name)}/history`); S.exp.hist = { name: el.dataset.name, list: r.history }; } catch (e) { S.exp.err = e.message; } renderPane(); },
+  'hist-close'() { S.exp.hist = null; renderPane(); },
+  async 'hist-load'(el) {
+    const H = S.exp.hist; if (!H) return;
+    if (S.dirty && !confirm('保存していない変更があります。前の版を開きますか？')) return;
+    try { const r = await api('GET', `/api/trips/${encodeURIComponent(H.name)}/history/${encodeURIComponent(el.dataset.id)}`); S.exp.hist = null; S.exp.broken = null; S.exp.err = ''; S.exp.msg = `「${H.name}」の前の版（${el.dataset.id.slice(0, 15)}）を開きました。よければ「保存」で今の版と置き換えます。`; setTrip(r.trip, H.name); S.dirty = true; renderHeader(); }
+    catch (e) { S.exp.err = e.message; renderPane(); }
+  },
+  async 'trash-open'() { try { S.exp.trash = (await api('GET', '/api/trash')).trash; } catch (e) { S.exp.err = e.message; } renderPane(); },
+  async 'trash-restore'(el) { try { const r = await api('POST', `/api/trash/${encodeURIComponent(el.dataset.id)}/restore`); S.exp.msg = `「${r.name}」としてごみ箱から戻しました。`; S.exp.trash = (await api('GET', '/api/trash')).trash; await refreshSaved(); } catch (e) { S.exp.err = e.message; } renderPane(); },
+  async 'backup-download'() {
+    try { const b = await api('GET', '/api/backup'); download(`shiori-backup-${S.config.today}.json`, JSON.stringify(b, null, 1), 'application/json'); S.exp.msg = `${b.count} 件のしおりをバックアップしました（shiori-backup-${S.config.today}.json）。`; S.exp.err = ''; }
+    catch (e) { S.exp.err = e.message; }
+    renderPane();
+  },
+  'qr-download'() { try { download(`${fileBase()}-qr.svg`, qr.qrSvg(S.exp.qrText.trim(), { scale: 10 }), 'image/svg+xml'); } catch (e) { S.exp.qrErr = e.message; renderPane(); } },
+
+  // ---- AI メモ
+  async 'advise-run'() {
+    const A = S.adv;
+    if (!A.consent || A.busy) return;
+    A.busy = true; A.error = ''; A.done = ''; A.advice = null; A.picks = {}; renderPane();
+    try {
+      const lines = (s) => s.split(/\r?\n/).map((x) => x.trim()).filter(Boolean);
+      const r = await api('POST', '/api/advise', { consent: true, trip: S.trip, profile: { party: lines(A.party), needs: lines(A.needs) }, events: [], reprompt: A.reprompt });
+      A.advice = r.advice;
+      r.advice.days.forEach((d, di) => d.notes.forEach((n, ni) => { A.picks[`${di}_${ni}`] = !n.needsCheck; }));
+    } catch (e) { A.error = e.message; }
+    A.busy = false; renderPane();
+  },
+  async 'advise-apply'() {
+    const A = S.adv;
+    const days = A.advice.days.map((d, di) => ({ date: d.date, notes: d.notes.filter((_, ni) => A.picks[`${di}_${ni}`]) })).filter((d) => d.notes.length);
+    try {
+      const r = await api('POST', '/api/advise/merge', { trip: S.trip, advice: { days } });
+      S.trip = r.trip;
+      A.done = `${days.reduce((n, d) => n + d.notes.length, 0)} 件を「この日のメモ」に入れました。「3. 日程」で文を直せます。`;
+      A.advice = null; A.picks = {};
+    } catch (e) { A.error = e.message; }
+    renderPane(); changed();
+  },
+
+  // ---- 保存・書き出し
+  async 'export-html'() {
+    const E = S.exp; E.err = ''; E.msg = '';
+    if (S.issues.errors.length && !E.force) return;
+    try {
+      const html = await renderHtml(S.trip); download(fileBase() + '.html', html, 'text/html;charset=utf-8');
+      E.msg = '';   // 書き出しの案内は、ボタンのすぐ下の exportedBox() に出す
+      E.lastHtml = { filename: fileBase() + '.html', bytes: new Blob([html]).size, savedAs: S.dirty || !S.name ? '' : S.name };
+    }
+    catch (e) { E.err = 'しおりを描けません。未入力の日付や座標がないか、チェックを見てください：' + e.message; }
+    renderPane();
+  },
+  'save-json'() { download(fileBase() + '.json', JSON.stringify(S.trip, null, 2) + '\n', 'application/json'); S.exp.msg = `JSON を書き出しました（${fileBase()}.json）。`; S.exp.err = ''; renderPane(); },
+  'new-trip'() { if (S.dirty && !confirm('保存していない変更があります。新しいしおりを始めますか？')) return; S.exp.msg = ''; S.exp.err = ''; S.pane = 'basics'; setTrip(ops.newTrip(), ''); },
+  async 'save-server'() {
+    const E = S.exp; E.err = ''; E.msg = '';
+    try {
+      const r = await api('PUT', '/api/trips/' + encodeURIComponent(S.name.trim()), { trip: S.trip }); S.name = r.name; S.dirty = false; E.msg = `「${r.name}」として保存しました。`;
+      clearTimeout(draftTimer); S.draftSavedAt = ''; if (S.config.autosave) api('DELETE', '/api/draft').catch(() => {});   // 保存したので下書きは要らない
+      await refreshSaved();
+    }
+    catch (e) { E.err = e.message; }
+    renderPane();
+  },
+  async 'load-server'(el) {
+    if (S.dirty && !confirm('保存していない変更があります。開きますか？')) return;
+    S.exp.broken = null;
+    try {
+      const r = await api('GET', '/api/trips/' + encodeURIComponent(el.dataset.name));
+      S.exp.err = ''; S.exp.msg = `「${r.name}」を開きました。${r.repairs?.length ? `直したところ：${r.repairs.join(' ')} 中身を確かめてから保存してください。` : ''}`;
+      setTrip(r.trip, r.name);
+      if (r.repairs?.length) { S.dirty = true; renderHeader(); }
+    } catch (e) {
+      if (e.code === 'broken_file') { S.exp.broken = { name: el.dataset.name, message: e.message, snippet: e.body?.snippet || '', history: e.body?.history || [] }; S.exp.err = ''; }
+      else S.exp.err = e.message;
+      renderPane();
+    }
+  },
+  async 'del-server'(el) {
+    if (!confirm(`保存「${el.dataset.name}」をごみ箱に移します。ごみ箱から戻せます。よろしいですか？`)) return;
+    try { await api('DELETE', '/api/trips/' + encodeURIComponent(el.dataset.name)); await refreshSaved(); S.exp.msg = `「${el.dataset.name}」をごみ箱に移しました（「ごみ箱を見る」から戻せます）。`; S.exp.err = ''; if (S.exp.trash) S.exp.trash = (await api('GET', '/api/trash')).trash; } catch (e) { S.exp.err = e.message; }
+    renderPane();
+  },
+};
+function focusIn(anchor) {
+  const box = editor.querySelector(`[data-anchor="${anchor}"]`);
+  if (!box) return;
+  box.scrollIntoView({ block: 'nearest' });
+  const input = box.querySelector('.secbody input,.secbody textarea,.grid input,textarea,input');
+  if (input) input.focus({ preventScroll: true });
+}
+document.addEventListener('click', (ev) => {
+  const el = ev.target.closest('[data-act]');
+  if (!el || el.disabled) return;
+  if (el.closest('summary')) ev.preventDefault();          // 見出しの中のボタンで、開閉させない
+  const fn = ACT[el.dataset.act];
+  if (fn) fn(el);
+});
+
+// ================================================================ 始める
+try { Object.assign(S.config, await api('GET', '/api/config')); } catch { /* 既定のまま */ }
+const q = new URLSearchParams(location.search);
+if (q.get('open')) {
+  try { const r = await api('GET', '/api/trips/' + encodeURIComponent(q.get('open'))); S.trip = r.trip; S.name = r.name; } catch (e) { S.exp.err = `「${q.get('open')}」を開けません：${e.message}`; S.pane = 'export'; }
+}
+if (PANE_FN[location.hash.slice(1)]) S.pane = location.hash.slice(1);
+if (!q.get('open') && S.config.autosave) { try { S.draft = (await api('GET', '/api/draft')).draft; } catch { /* なし */ } }
+if (S.pane === 'export') await refreshSaved();
+renderPane({ keepScroll: false });
+changed({ dirty: false });
+// ?focus=<点検の path> で、その欄を開いて移る（チェックの行と同じ動き）。点検の結果が出てから
+if (q.get('focus')) { await runValidate(); jumpTo(q.get('focus'), ''); }
+document.documentElement.dataset.ready = '1';
+</script>
+</body>
+</html>

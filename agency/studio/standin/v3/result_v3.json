@@ -1,0 +1,206 @@
+{
+  "A": {
+    "steps": {
+      "total": 221,
+      "clicks": 111,
+      "fields": 110,
+      "pastes": 26,
+      "typedChars": 2031,
+      "byKind": {
+        "field:text": 48,
+        "field:area": 14,
+        "field:date": 3,
+        "field:short": 2,
+        "field:num": 1,
+        "field:coord": 8,
+        "field:lines": 7,
+        "click:choose": 31,
+        "click:days-from-range": 1,
+        "click:day": 6,
+        "click:bulk-open": 26,
+        "field:paste-bulk": 26,
+        "click:bulk-apply": 26,
+        "click:sec-add": 21,
+        "field:coords": 1
+      },
+      "time": {
+        "typingSeconds": 2027,
+        "pasteSeconds": 1136,
+        "typingMinutes": 33.8,
+        "pasteMinutes": 18.9
+      }
+    },
+    "before": {
+      "total": 694,
+      "time": {
+        "typingMinutes": 102.7,
+        "pasteMinutes": 70.1
+      }
+    },
+    "contentDifferences": 0,
+    "differences": [],
+    "htmlIdenticalToFixture": true,
+    "planned": 0,
+    "pass": true
+  },
+  "B": {
+    "steps": {
+      "total": 30,
+      "clicks": 14,
+      "fields": 16,
+      "pastes": 7,
+      "typedChars": 120,
+      "byKind": {
+        "field:text": 2,
+        "field:area": 1,
+        "click:pane": 2,
+        "field:paste-sheet": 1,
+        "click:sheet-read": 1,
+        "click:sheet-apply": 1,
+        "field:paste-doc": 6,
+        "field:short": 6,
+        "click:doc-add": 5,
+        "click:import-local": 1,
+        "click:prop-apply": 1,
+        "click:save-server": 1,
+        "click:force": 1,
+        "click:export-html": 1
+      },
+      "time": {
+        "typingSeconds": 163,
+        "pasteSeconds": 160,
+        "typingMinutes": 2.7,
+        "pasteMinutes": 2.7
+      }
+    },
+    "before": {
+      "total": 207,
+      "time": {
+        "typingSeconds": 1366,
+        "pasteSeconds": 1144,
+        "typingMinutes": 22.8,
+        "pasteMinutes": 19.1
+      },
+      "how": "manualCost：同じ完成形を v2 の画面で欄ごとに入れる数"
+    },
+    "sheet": {
+      "rows": 14,
+      "problems": 0,
+      "added": 14
+    },
+    "import": {
+      "proposals": 15,
+      "accepted": 15,
+      "added": 15,
+      "dropped": 0
+    },
+    "days": [
+      "2026-10-03",
+      "2026-10-04",
+      "2026-10-05",
+      "2026-10-06",
+      "2026-10-07"
+    ],
+    "validate": {
+      "errors": 4,
+      "warnings": 5,
+      "errorMessages": [
+        "days[0].sections[0].items[0]: has a time (time: 08:30) but no src (where was this checked?)",
+        "days[0].sections[0].items[1]: has a time (time: 12:00) but no src (where was this checked?)",
+        "days[3].sections[0].items[0]: has a time (time: 09:00) but no src (where was this checked?)",
+        "days[4].sections[0].items[1]: has a time (time: 16:30) but no src (where was this checked?)"
+      ]
+    },
+    "bookingRows": [],
+    "flightCards": [],
+    "sheetRowsMissing": [],
+    "mustNotAppear": [],
+    "planned": 0,
+    "pass": {
+      "everyBookingRowPresentWithBookingSource": true,
+      "everySheetRowPresentOnItsDate": true,
+      "noSupersededTimes": true,
+      "validateErrorsAtMost": true,
+      "noPlannedFlag": true,
+      "trip": true,
+      "rendersToHtml": true
+    }
+  },
+  "C": {
+    "steps": {
+      "total": 22,
+      "clicks": 12,
+      "fields": 10,
+      "pastes": 3,
+      "typedChars": 99,
+      "byKind": {
+        "click:pane": 2,
+        "click:copy-open": 1,
+        "field:date": 1,
+        "field:text": 3,
+        "click:copy-run": 1,
+        "field:paste-doc": 3,
+        "field:short": 3,
+        "click:doc-add": 2,
+        "click:import-local": 1,
+        "click:prop-apply": 1,
+        "click:jump": 1,
+        "click:save-server": 1,
+        "click:force": 1,
+        "click:export-html": 1
+      },
+      "time": {
+        "typingSeconds": 104,
+        "pasteSeconds": 108,
+        "typingMinutes": 1.7,
+        "pasteMinutes": 1.8
+      }
+    },
+    "before": {
+      "total": 52,
+      "time": {
+        "typingSeconds": 569,
+        "pasteSeconds": 373,
+        "typingMinutes": 9.5,
+        "pasteMinutes": 6.2
+      },
+      "how": "前回のしおりを開き、違う欄を1つずつ直す（写しの印は数えない）"
+    },
+    "copy": {
+      "offset": 35,
+      "changes": 14,
+      "converted": 10,
+      "oldRefsAtCopy": 3,
+      "oldRefsFixed": 1
+    },
+    "import": {
+      "proposals": 9,
+      "replaced": 8,
+      "added": 9
+    },
+    "validate": {
+      "errors": 22,
+      "warnings": 8,
+      "fixtureErrors": 22
+    },
+    "stillUnconfirmed": 1,
+    "oldFactsVerified": [],
+    "oldRefsVerified": [],
+    "newRowsMissing": [],
+    "planned": 0,
+    "pass": {
+      "datesShifted": true,
+      "textDatesShifted": true,
+      "noOldTextDates": true,
+      "noOldCustomerFactAsVerified": true,
+      "oldBookingNumberNotVerified": true,
+      "newBookingRowsPresent": true,
+      "noPlannedFlag": true,
+      "rendersToHtml": true
+    }
+  },
+  "fakeClaudeCalls": 0,
+  "date": "2026-11-30",
+  "note": "KLM（v1 と同じ係数：1操作 2.65 秒、手を移す 0.4 秒、半角 0.28 秒／字、全角 0.9 秒／字、貼り付け 4.6 秒／欄）。実測ではない。読む・迷う・確かめる時間は入っていない。",
+  "allPass": true
+}

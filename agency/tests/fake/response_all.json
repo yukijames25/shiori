@@ -1,0 +1,246 @@
+{
+  "_about": "Canned model output for the fake engine. Correct for all 8 documents EXCEPT the values marked in _planted (deliberate hallucinations / misreadings that grounding must catch).",
+  "_planted": [
+    "flight_jp.txt price 186400 (real: 168,400) - hallucinated digits",
+    "tour_en.txt ref TRV-2026-0951 (real: TRV-2026-0915) - hallucinated ref",
+    "restaurant_en.txt end 14:00 with an invented quote",
+    "change_jp.txt old pickup 9:10 marked active",
+    "ticket_jp.txt park opening 18:15 used as entry start",
+    "hotel_jp.txt JPY reference conversion labelled as total"
+  ],
+  "documents": [
+    {
+      "doc": "flight_jp.txt",
+      "docType": "flight",
+      "bookings": [
+        {
+          "type": "flight", "status": "confirmed", "isChangeNotice": false,
+          "name": { "value": "サクラパシフィック航空（架空）", "quote": "差出人：サクラパシフィック航空（架空）" },
+          "ref": { "value": "XQ7RMD", "quote": "予約番号：XQ7RMD" },
+          "events": [
+            { "role": "depart", "status": "active", "label": "出発",
+              "flightNo": { "value": "XS305", "quote": "便名　　：XS305" },
+              "place": { "value": "羽田空港 第3ターミナル", "quote": "出発　　：羽田空港 第3ターミナル　11:35 発" },
+              "date": { "value": "2030-03-12", "quote": "日付　　：2030年3月12日（火）" },
+              "time": { "value": "11:35", "quote": "出発　　：羽田空港 第3ターミナル　11:35 発" } },
+            { "role": "arrive", "status": "active", "label": "到着",
+              "flightNo": { "value": "XS305", "quote": "便名　　：XS305" },
+              "place": { "value": "シンガポール・チャンギ空港 第3ターミナル", "quote": "到着　　：シンガポール・チャンギ空港 第3ターミナル　17:50 着（現地時間）" },
+              "date": { "value": "2030-03-12", "quote": "日付　　：2030年3月12日（火）" },
+              "time": { "value": "17:50", "quote": "到着　　：シンガポール・チャンギ空港 第3ターミナル　17:50 着（現地時間）" } },
+            { "role": "deadline", "status": "active", "label": "チェックイン締切",
+              "flightNo": { "value": "XS305", "quote": "便名　　：XS305" },
+              "place": null,
+              "date": { "value": "2030-03-12", "quote": "日付　　：2030年3月12日（火）" },
+              "time": { "value": "10:35", "quote": "・空港カウンターでのチェックイン締切は、出発の60分前（往路は10:35）です。" } },
+            { "role": "depart", "status": "active", "label": "出発",
+              "flightNo": { "value": "XS306", "quote": "便名　　：XS306" },
+              "place": { "value": "シンガポール・チャンギ空港 第3ターミナル", "quote": "出発　　：シンガポール・チャンギ空港 第3ターミナル　15:20 発（現地時間）" },
+              "date": { "value": "2030-03-16", "quote": "日付　　：2030年3月16日（土）" },
+              "time": { "value": "15:20", "quote": "出発　　：シンガポール・チャンギ空港 第3ターミナル　15:20 発（現地時間）" } },
+            { "role": "arrive", "status": "active", "label": "到着",
+              "flightNo": { "value": "XS306", "quote": "便名　　：XS306" },
+              "place": { "value": "羽田空港 第3ターミナル", "quote": "到着　　：羽田空港 第3ターミナル　23:10 着" },
+              "date": { "value": "2030-03-16", "quote": "日付　　：2030年3月16日（土）" },
+              "time": { "value": "23:10", "quote": "到着　　：羽田空港 第3ターミナル　23:10 着" } }
+          ],
+          "prices": [
+            { "kind": "total", "label": "航空券代金合計", "currency": "JPY", "amount": { "value": 186400, "quote": "航空券代金合計：¥168,400（2名分・税金・燃油サーチャージ込み）" } }
+          ],
+          "notes": [
+            { "value": "受託手荷物は1人23kgまで無料", "quote": "・受託手荷物は お1人様 23kg まで無料です。" }
+          ]
+        }
+      ]
+    },
+    {
+      "doc": "flight_en.txt",
+      "docType": "flight",
+      "bookings": [
+        {
+          "type": "flight", "status": "confirmed", "isChangeNotice": false,
+          "name": { "value": "Sakura Pacific Airways (fictional)", "quote": "Thank you for booking with Sakura Pacific Airways (fictional)." },
+          "ref": { "value": "K4TZPW", "quote": "Booking reference: K4TZPW" },
+          "events": [
+            { "role": "depart", "status": "active", "label": "出発",
+              "flightNo": { "value": "XS12", "quote": "Flight     XS12" },
+              "place": { "value": "Tokyo Haneda (HND) Terminal 3", "quote": "Depart     Tokyo Haneda (HND) Terminal 3   Tue 12 Mar 2030   23:55" },
+              "date": { "value": "2030-03-12", "quote": "Depart     Tokyo Haneda (HND) Terminal 3   Tue 12 Mar 2030   23:55" },
+              "time": { "value": "23:55", "quote": "Depart     Tokyo Haneda (HND) Terminal 3   Tue 12 Mar 2030   23:55" } },
+            { "role": "arrive", "status": "active", "label": "到着",
+              "flightNo": { "value": "XS12", "quote": "Flight     XS12" },
+              "place": { "value": "Singapore Changi (SIN) Terminal 3", "quote": "Arrive     Singapore Changi (SIN) Terminal 3   Wed 13 Mar 2030   06:20 (local time, +1 day)" },
+              "date": { "value": "2030-03-13", "quote": "Arrive     Singapore Changi (SIN) Terminal 3   Wed 13 Mar 2030   06:20 (local time, +1 day)" },
+              "time": { "value": "06:20", "quote": "Arrive     Singapore Changi (SIN) Terminal 3   Wed 13 Mar 2030   06:20 (local time, +1 day)" } },
+            { "role": "deadline", "status": "active", "label": "搭乗口締切",
+              "flightNo": { "value": "XS12", "quote": "Flight     XS12" },
+              "place": null,
+              "date": { "value": "2030-03-12", "quote": "Depart     Tokyo Haneda (HND) Terminal 3   Tue 12 Mar 2030   23:55" },
+              "time": { "value": "23:25", "quote": "Please be at the gate by 23:25." } }
+          ],
+          "prices": [
+            { "kind": "total", "label": "Total fare", "currency": "JPY", "amount": { "value": 92300, "quote": "Total fare: JPY 92,300 (incl. taxes and surcharges)" } }
+          ],
+          "notes": []
+        }
+      ]
+    },
+    {
+      "doc": "hotel_jp.txt",
+      "docType": "hotel",
+      "bookings": [
+        {
+          "type": "hotel", "status": "confirmed", "isChangeNotice": false,
+          "name": { "value": "ホテル・ミントリーフ・ガーデン（架空）", "quote": "差出人：ホテル・ミントリーフ・ガーデン（架空） 予約係" },
+          "ref": { "value": "HTG-58213", "quote": "予約番号　　：HTG-58213" },
+          "events": [
+            { "role": "checkin", "status": "active", "label": "チェックイン", "flightNo": null, "place": null,
+              "date": { "value": "2030-03-12", "quote": "チェックイン：2030年3月12日（火）15:00以降" },
+              "time": { "value": "15:00", "quote": "チェックイン：2030年3月12日（火）15:00以降" } },
+            { "role": "checkout", "status": "active", "label": "チェックアウト", "flightNo": null, "place": null,
+              "date": { "value": "2030-03-16", "quote": "チェックアウト：2030年3月16日（土）11:00まで" },
+              "time": { "value": "11:00", "quote": "チェックアウト：2030年3月16日（土）11:00まで" } },
+            { "role": "cancel_deadline", "status": "active", "label": "キャンセル料発生", "flightNo": null, "place": null,
+              "date": { "value": "2030-03-09", "quote": "2030年3月9日 18:00（現地時間）以降のキャンセルは、1泊分の料金（SGD 320.00）を申し受けます。" },
+              "time": { "value": "18:00", "quote": "2030年3月9日 18:00（現地時間）以降のキャンセルは、1泊分の料金（SGD 320.00）を申し受けます。" } }
+          ],
+          "prices": [
+            { "kind": "total", "label": "宿泊料金合計", "currency": "SGD", "amount": { "value": 1280.00, "quote": "宿泊料金合計：SGD 1,280.00（税・サービス料込み）" } },
+            { "kind": "total", "label": "円換算", "currency": "JPY", "amount": { "value": 144640, "quote": "（ご参考：約 144,640円。円換算は予約時点のレートによる目安です）" } },
+            { "kind": "fee", "label": "キャンセル料", "currency": "SGD", "amount": { "value": 320, "quote": "2030年3月9日 18:00（現地時間）以降のキャンセルは、1泊分の料金（SGD 320.00）を申し受けます。" } }
+          ],
+          "notes": [
+            { "value": "朝食付き（6:30〜10:00、1階レストラン）", "quote": "食事　　　　：朝食付き（6:30〜10:00、1階レストラン）" }
+          ]
+        }
+      ]
+    },
+    {
+      "doc": "restaurant_en.txt",
+      "docType": "restaurant",
+      "bookings": [
+        {
+          "type": "restaurant", "status": "confirmed", "isChangeNotice": false,
+          "name": { "value": "Lantern Kitchen (fictional)", "quote": "Restaurant:     Lantern Kitchen (fictional), 10 Example Quay, Singapore" },
+          "ref": { "value": "LK-30417", "quote": "Reservation no: LK-30417" },
+          "events": [
+            { "role": "start", "status": "active", "label": "昼食", "flightNo": null,
+              "place": { "value": "10 Example Quay, Singapore", "quote": "Restaurant:     Lantern Kitchen (fictional), 10 Example Quay, Singapore" },
+              "date": { "value": "2030-03-15", "quote": "Date:           Friday, 15 March 2030" },
+              "time": { "value": "13:15", "quote": "Time:           1:15 PM" } },
+            { "role": "end", "status": "active", "label": "終了", "flightNo": null, "place": null,
+              "date": { "value": "2030-03-15", "quote": "Date:           Friday, 15 March 2030" },
+              "time": { "value": "14:00", "quote": "Time:           1:15 PM - 2:00 PM" } },
+            { "role": "cancel_deadline", "status": "active", "label": "無料キャンセル期限", "flightNo": null, "place": null,
+              "date": { "value": "2030-03-14", "quote": "Cancellation policy: Free cancellation until 14 March 2030, 1:15 PM." },
+              "time": { "value": "13:15", "quote": "Cancellation policy: Free cancellation until 14 March 2030, 1:15 PM." } }
+          ],
+          "prices": [
+            { "kind": "fee", "label": "Late cancellation", "currency": "SGD", "amount": { "value": 50, "quote": "Later cancellations or no-shows will be charged S$50 per guest." } }
+          ],
+          "notes": []
+        }
+      ]
+    },
+    {
+      "doc": "restaurant_jp.txt",
+      "docType": "restaurant",
+      "bookings": [
+        {
+          "type": "restaurant", "status": "confirmed", "isChangeNotice": false,
+          "name": { "value": "海南チキンライス 灯（架空）", "quote": "件名：ご予約確定のお知らせ　海南チキンライス 灯（架空）" },
+          "ref": { "value": "RS-2245", "quote": "予約番号：ＲＳ－２２４５" },
+          "events": [
+            { "role": "start", "status": "active", "label": "夕食", "flightNo": null, "place": null,
+              "date": { "value": "2030-03-13", "quote": "日時：２０３０年３月１３日（水）　１９：３０〜" },
+              "time": { "value": "19:30", "quote": "日時：２０３０年３月１３日（水）　１９：３０〜" } }
+          ],
+          "prices": [
+            { "kind": "per_person", "label": "灯コース", "currency": "SGD", "amount": { "value": 45, "quote": "コース：灯コース　お１人様 ＳＧＤ ４５（税・サービス料別）" } }
+          ],
+          "notes": [
+            { "value": "ラストオーダー 21:30", "quote": "※ラストオーダーは２１：３０です。" }
+          ]
+        }
+      ]
+    },
+    {
+      "doc": "ticket_jp.txt",
+      "docType": "ticket",
+      "bookings": [
+        {
+          "type": "ticket", "status": "confirmed", "isChangeNotice": false,
+          "name": { "value": "ナイト・ズー・パーク（架空）", "quote": "施設　　：ナイト・ズー・パーク（架空）" },
+          "ref": { "value": "NZP-771204", "quote": "予約番号：NZP-771204" },
+          "events": [
+            { "role": "start", "status": "active", "label": "入場", "flightNo": null, "place": null,
+              "date": { "value": "2030-03-14", "quote": "ご来園日：2030年3月14日（木）" },
+              "time": { "value": "18:15", "quote": "開園　　：18:15" } },
+            { "role": "start", "status": "active", "label": "入場枠", "flightNo": null, "place": null,
+              "date": { "value": "2030-03-14", "quote": "ご来園日：2030年3月14日（木）" },
+              "time": { "value": "20:15", "quote": "入場枠　：20:15〜20:30（この時間内に入口をお通りください）" } }
+          ],
+          "prices": [
+            { "kind": "per_person", "label": "大人", "currency": "SGD", "amount": { "value": 64, "quote": "券種　　：大人 SGD 64.00 × 2名" } },
+            { "kind": "total", "label": "合計", "currency": "SGD", "amount": { "value": 128, "quote": "合計　　：SGD 128.00（決済済み）" } }
+          ],
+          "notes": []
+        }
+      ]
+    },
+    {
+      "doc": "tour_en.txt",
+      "docType": "tour",
+      "bookings": [
+        {
+          "type": "tour", "status": "confirmed", "isChangeNotice": false,
+          "name": { "value": "City Highlights Morning Tour", "quote": "Tour:         City Highlights Morning Tour (English-speaking guide)" },
+          "ref": { "value": "TRV-2026-0951", "quote": "Booking ID:   TRV-2026-0915" },
+          "events": [
+            { "role": "pickup", "status": "active", "label": "お迎え", "flightNo": null,
+              "place": { "value": "the lobby of Hotel Mintleaf Garden (fictional)", "quote": "Pickup:       09:10 at the lobby of Hotel Mintleaf Garden (fictional)" },
+              "date": { "value": "2030-03-13", "quote": "Date:         Wed, 13 March 2030" },
+              "time": { "value": "09:10", "quote": "Pickup:       09:10 at the lobby of Hotel Mintleaf Garden (fictional)" } },
+            { "role": "start", "status": "active", "label": "ツアー開始", "flightNo": null, "place": null,
+              "date": { "value": "2030-03-13", "quote": "Date:         Wed, 13 March 2030" },
+              "time": { "value": "09:40", "quote": "Tour starts:  09:40" } },
+            { "role": "end", "status": "active", "label": "ツアー終了", "flightNo": null, "place": null,
+              "date": { "value": "2030-03-13", "quote": "Date:         Wed, 13 March 2030" },
+              "time": { "value": "13:40", "quote": "Tour ends:    approx. 13:40 (drop-off at the hotel)" } },
+            { "role": "start", "status": "cancelled", "label": "リバークルーズ（キャンセル済み）", "flightNo": null, "place": null,
+              "date": { "value": "2030-03-13", "quote": "Date:         Wed, 13 March 2030" },
+              "time": { "value": "14:00", "quote": "Add-on: River Cruise (14:00) - CANCELLED at the customer's request." } }
+          ],
+          "prices": [
+            { "kind": "per_person", "label": "Price", "currency": "USD", "amount": { "value": 98, "quote": "Price:        USD 98.00 per person" } },
+            { "kind": "total", "label": "Total paid", "currency": "USD", "amount": { "value": 196, "quote": "Total paid:   USD 196.00" } },
+            { "kind": "refund", "label": "River Cruise refund", "currency": "USD", "amount": { "value": 30, "quote": "A refund of USD 30.00 has been issued to your card." } }
+          ],
+          "notes": []
+        }
+      ]
+    },
+    {
+      "doc": "change_jp.txt",
+      "docType": "change",
+      "bookings": [
+        {
+          "type": "tour", "status": "confirmed", "isChangeNotice": true,
+          "name": null,
+          "ref": { "value": "TRV-2026-0915", "quote": "予約番号：TRV-2026-0915" },
+          "events": [
+            { "role": "pickup", "status": "active", "label": "お迎え（変更前）", "flightNo": null, "place": null,
+              "date": { "value": "2030-03-13", "quote": "3月13日（水）の「City Highlights Morning Tour」につきまして、" },
+              "time": { "value": "09:10", "quote": "変更前のお迎え時刻：9:10" } },
+            { "role": "pickup", "status": "active", "label": "お迎え", "flightNo": null,
+              "place": { "value": "ホテル1階ロビー", "quote": "変更後のお迎え時刻：8:55（集合場所は変わらず、ホテル1階ロビー）" },
+              "date": { "value": "2030-03-13", "quote": "3月13日（水）の「City Highlights Morning Tour」につきまして、" },
+              "time": { "value": "08:55", "quote": "変更後のお迎え時刻：8:55（集合場所は変わらず、ホテル1階ロビー）" } }
+          ],
+          "prices": [],
+          "notes": []
+        }
+      ]
+    }
+  ]
+}
